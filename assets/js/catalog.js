@@ -9,7 +9,14 @@
   var fmt = function (n, d) { return n.toLocaleString('ru-RU', { minimumFractionDigits: d == null ? 0 : d, maximumFractionDigits: d == null ? 2 : d }); };
   var MAIL = 'gk.alta.2026@mail.ru';
   var TEL = (window.ALTA && window.ALTA.contacts && window.ALTA.contacts.phone) || '';
+  var TELHREF = TEL ? 'tel:' + TEL.replace(/[^\d+]/g, '') : '';
+  var M = document.documentElement.classList.contains('m');
   var ROMAN = ['', 'I', 'II', 'III', 'IV'];
+  var IC = {
+    heart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/></svg>',
+    share: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11.5H5v9h14v-9h-1"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5h3l1.5 4.2-2.1 1.4a11 11 0 0 0 5.9 5.9l1.4-2.1 4.2 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/></svg>'
+  };
   var FLOOR_MIN = 2, FLOOR_MAX = 16;
 
   var TYPES = {
@@ -43,6 +50,31 @@
   var BY_ID = {}; ALL.forEach(function (f) { BY_ID[f.id] = f; });
   var AREA_MIN = Math.floor(Math.min.apply(null, ALL.map(function (f) { return f.total; })));
   var AREA_MAX = Math.ceil(Math.max.apply(null, ALL.map(function (f) { return f.total; })));
+
+  /* ───────── избранное: хранится в браузере посетителя ───────── */
+  var FAV = [];
+  try { FAV = (JSON.parse(localStorage.getItem('alta-fav')) || []).filter(function (id) { return BY_ID[id]; }); } catch (e) {}
+  function isFav(id) { return FAV.indexOf(id) >= 0; }
+  function favBtn(id, cls) {
+    var on = isFav(id);
+    return '<button type="button" class="fav ' + cls + '" data-fav="' + id + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Убрать из избранного' : 'В избранное') + '" title="' + (on ? 'Убрать из избранного' : 'В избранное') + '">' + IC.heart + '</button>';
+  }
+  function saveFav() {
+    try { localStorage.setItem('alta-fav', JSON.stringify(FAV)); } catch (e) {}
+    $$('[data-fav]', root).forEach(function (b) {
+      var on = isFav(b.dataset.fav), t = on ? 'Убрать из избранного' : 'В избранное';
+      b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', t); b.title = t;
+    });
+    favEl.querySelector('b').textContent = FAV.length || '';
+    favEl.classList.toggle('has-n', !!FAV.length);
+  }
+  function toggleFav(id) {
+    var i = FAV.indexOf(id);
+    if (i < 0) FAV.push(id); else FAV.splice(i, 1);
+    saveFav();
+    say(i < 0 ? 'Квартира в избранном' : 'Убрали из избранного');
+    if (S.only && S.only.kind === 'fav') { S.only.ids = FAV.slice(); apply(true); }
+  }
 
   // цена: появится, когда в data.js будет заполнен блок prices (цена за м² по секциям или по типам)
   function priceOf(f) {
@@ -122,9 +154,9 @@
   if (!root) return;
   var listEl = $('#catList'), countEl = $('#catCount'), tabsEl = $('#catTabs'), subEl = $('#catSub'),
       moreBtn = $('#catMore'), sheet = $('#catSheet'), filtersEl = $('#catFilters'), fBtn = $('#catFilterBtn'),
-      modal = $('#flat'), toast = $('#catToast');
+      modal = $('#flat'), toast = $('#catToast'), favEl = $('#catFav'), onlyEl = $('#catOnly');
 
-  var S = { tab: 'all', sub: 'any', secs: [], fl: [FLOOR_MIN, FLOOR_MAX], ar: [AREA_MIN, AREA_MAX], sort: 'area-asc', shown: 0, view: 'flats' };
+  var S = { tab: 'all', sub: 'any', secs: [], fl: [FLOOR_MIN, FLOOR_MAX], ar: [AREA_MIN, AREA_MAX], sort: 'area-asc', shown: 0, view: 'flats', only: null };   // only — показать готовый список: избранное или присланную подборку
   var PAGE = 24, current = [];
 
   tabsEl.innerHTML = TABS.map(function (t) {
@@ -144,17 +176,18 @@
     '</div></div>' +
     '<div class="cat-f"><p class="cat-f-l">Этаж</p>' + dual('fl', FLOOR_MIN, FLOOR_MAX, 1, 'Этаж') + '</div>' +
     '<div class="cat-f"><p class="cat-f-l">Площадь, м²</p>' + dual('ar', AREA_MIN, AREA_MAX, 1, 'Площадь') + '</div>' +
-    '<div class="cat-f cat-f-sort"><p class="cat-f-l">Сортировка</p><select id="catSort" class="cat-select">' +
+    '<div class="cat-f cat-f-sort"><p class="cat-f-l">Сортировка</p><select id="catSort" class="cat-select" aria-label="Сортировка">' +
       '<option value="area-asc">Сначала меньше площадь</option><option value="area-desc">Сначала больше площадь</option>' +
       '<option value="floor-desc">Сначала выше этаж</option><option value="floor-asc">Сначала ниже этаж</option>' +
       '<option value="sec">По секциям</option></select></div>' +
     '<button type="button" class="cat-reset" id="catReset">Сбросить фильтры</button>';
 
-  function syncRange(id) {
+  function syncRange(id, dragging) {
     var box = $('[data-range="' + id + '"]', filtersEl), ins = $$('input', box), v = S[id];
-    ins[0].value = v[0]; ins[1].value = v[1];
-    var lo = +ins[0].min, hi = +ins[0].max, a = (v[0] - lo) / (hi - lo) * 100, b = (v[1] - lo) / (hi - lo) * 100;
-    $('i', box).style.cssText = 'left:' + a + '%;right:' + (100 - b) + '%';
+    if (!dragging) { ins[0].value = v[0]; ins[1].value = v[1]; }
+    var lo = +ins[0].min, hi = +ins[0].max, a = (v[0] - lo) / (hi - lo), b = (v[1] - lo) / (hi - lo);
+    var at = function (k) { return 'calc(22px + (100% - 44px) * ' + k.toFixed(4) + ')'; };      // 22px — половина бегунка
+    $('i', box).style.cssText = 'left:' + at(a) + ';right:' + at(1 - b);
     $('[data-v="0"]', box).textContent = 'от ' + v[0];
     $('[data-v="1"]', box).textContent = 'до ' + v[1];
   }
@@ -163,9 +196,18 @@
     ins.forEach(function (inp, k) {
       inp.addEventListener('input', function () {
         var a = +ins[0].value, b = +ins[1].value;
-        if (a > b) { if (k === 0) a = b; else b = a; }
-        S[id] = [a, b]; syncRange(id); apply();
+        S[id] = [Math.min(a, b), Math.max(a, b)];        // бегунки могут поменяться местами — так они не застревают друг на друге
+        syncRange(id, true); leaveOnly(); apply();
       });
+      inp.addEventListener('change', function () { syncRange(id); });
+    });
+    // нажатие на дорожку: ближний бегунок переходит в это место
+    $('.cat-range-t', box).addEventListener('click', function (e) {
+      if (e.target.tagName === 'INPUT') return;
+      var r = this.getBoundingClientRect(), lo = +ins[0].min, hi = +ins[0].max;
+      var v = Math.max(lo, Math.min(hi, Math.round(lo + (e.clientX - r.left - 22) / (r.width - 44) * (hi - lo))));
+      var k = Math.abs(v - S[id][0]) < Math.abs(v - S[id][1]) || (v < S[id][0]) ? 0 : 1;
+      S[id] = k ? [S[id][0], v] : [v, S[id][1]]; syncRange(id); leaveOnly(); apply();
     });
     syncRange(id);
   });
@@ -205,6 +247,7 @@
         '<dl class="cat-meta"><div><dt>Этаж</dt><dd>' + f.floor + '<small> из 16</small></dd></div><div><dt>Секция</dt><dd>' + f.sec + '</dd></div><div><dt>Очередь</dt><dd>' + ROMAN[f.phase] + '</dd></div></dl>' +
         (p ? '<p class="cat-price">' + fmt(p.sum) + ' ₽</p>' : '<p class="cat-price is-ask">Цена по запросу</p>') +
       '</div>' +
+      favBtn(f.id, 'cat-heart') +
       '<button type="button" class="cat-3d" data-walk="' + f.id + '" aria-label="3D-прогулка">3D</button>' +
       '</article>';
   }
@@ -238,23 +281,34 @@
   }
 
   function apply(keepScroll) {
-    var flats = ALL.filter(match).sort(SORTS[S.sort]);
-    current = S.view === 'plans' ? groupPlans(flats) : flats;
+    var only = S.only, plans = S.view === 'plans' && !only;
+    var flats = (only ? only.ids.map(function (id) { return BY_ID[id]; }) : ALL.filter(match)).sort(SORTS[S.sort]);
+    current = plans ? groupPlans(flats) : flats;
+    root.classList.toggle('is-only', !!only);
+    favEl.setAttribute('aria-pressed', String(!!only && only.kind === 'fav'));
     var n = flats.length;
-    countEl.textContent = n ? 'Найдено ' + fmt(n) + ' ' + plural(n, 'квартира', 'квартиры', 'квартир') +
-      (S.view === 'plans' ? ', ' + current.length + ' ' + plural(current.length, 'планировка', 'планировки', 'планировок') : '') : 'Таких квартир нет';
+    if (only) countEl.textContent = (only.kind === 'fav' ? 'Избранное: ' : 'Подборка: ') + n + ' ' + plural(n, 'квартира', 'квартиры', 'квартир');
+    else countEl.textContent = n ? 'Найдено ' + fmt(n) + ' ' + plural(n, 'квартира', 'квартиры', 'квартир') +
+      (plans ? ', ' + current.length + ' ' + plural(current.length, 'планировка', 'планировки', 'планировок') : '') : 'Таких квартир нет';
     $('#catApply').textContent = n ? 'Показать ' + fmt(n) + ' ' + plural(n, 'квартиру', 'квартиры', 'квартир') : 'Ничего не найдено';
     var ac = activeCount();
     fBtn.querySelector('b').textContent = ac ? ac : '';
     fBtn.classList.toggle('has-n', !!ac);
+    onlyEl.hidden = !only;
+    if (only) onlyEl.innerHTML =
+      (n ? '<button type="button" class="cat-chip" data-only="send">Отправить список</button>' : '') +
+      (only.kind === 'shared' && n ? '<button type="button" class="cat-chip" data-only="keep">Сохранить в избранное</button>' : '') +
+      '<button type="button" class="cat-chip" data-only="exit">Все квартиры</button>';
+    if (only && only.kind === 'shared') root.dataset.url = listHash(only.ids); else delete root.dataset.url;
     S.shown = 0; listEl.innerHTML = '';
-    if (!n) listEl.innerHTML = '<div class="cat-empty"><p>По этим условиям квартир нет.</p><button type="button" class="btn btn-line" data-reset>Сбросить фильтры</button></div>';
+    if (!n && only) listEl.innerHTML = '<div class="cat-empty"><p>Здесь появятся квартиры, которые вы отметите сердечком. Список сохранится в этом браузере.</p></div>';
+    else if (!n) listEl.innerHTML = '<div class="cat-empty"><p>По этим условиям квартир нет.</p><button type="button" class="btn btn-line" data-reset>Сбросить фильтры</button></div>';
     more();
     if (!keepScroll) $('.cat-body', root).scrollTop = 0;
   }
   function more() {
     var next = current.slice(S.shown, S.shown + PAGE);
-    listEl.insertAdjacentHTML('beforeend', next.map(S.view === 'plans' ? planCard : card).join(''));
+    listEl.insertAdjacentHTML('beforeend', next.map(S.view === 'plans' && !S.only ? planCard : card).join(''));
     S.shown += next.length;
     moreBtn.hidden = S.shown >= current.length;
     moreBtn.textContent = 'Показать ещё ' + Math.min(PAGE, current.length - S.shown);
@@ -265,11 +319,31 @@
       { root: $('.cat-body', root), rootMargin: '600px 0px' }).observe(moreBtn);
   }
 
+  function leaveOnly() { S.only = null; }
+  function listHash(ids) { return '#podborka-' + ids.join('.'); }
+  favEl.addEventListener('click', function () {
+    if (S.only && S.only.kind === 'fav') leaveOnly(); else S.only = { kind: 'fav', ids: FAV.slice() };
+    apply();
+  });
+  onlyEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-only]'); if (!b) return;
+    var k = b.dataset.only;
+    if (k === 'exit') { leaveOnly(); apply(); }
+    else if (k === 'keep') {
+      S.only.ids.forEach(function (id) { if (!isFav(id)) FAV.push(id); });
+      saveFav(); S.only = { kind: 'fav', ids: FAV.slice() }; apply(); say('Сохранили в избранное');
+    } else if (k === 'send') {
+      var n = S.only.ids.length;
+      sendLink(location.origin + location.pathname + listHash(S.only.ids), 'ЖК Первый: ' + n + ' ' + plural(n, 'квартира', 'квартиры', 'квартир'), 'Ссылка на список скопирована');
+    }
+  });
+
   function setTab(id) {
+    leaveOnly();
     S.tab = id; if (id === 'all' || id === '0' || id === '1') S.sub = 'any';
     $$('.cat-tab', tabsEl).forEach(function (b) {
       var on = b.dataset.tab === id; b.setAttribute('aria-selected', String(on));
-      if (on && tabsEl.scrollWidth > tabsEl.clientWidth) tabsEl.scrollTo({ left: b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
+      if (on && tabsEl.scrollWidth > tabsEl.clientWidth) tabsEl.scrollTo({ left: b.offsetLeft - tabsEl.firstChild.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
     });
     var showSub = id === '2' || id === '3';
     subEl.hidden = !showSub;
@@ -290,23 +364,24 @@
     var b = e.target.closest('[data-sec]'); if (!b) return;
     var id = +b.dataset.sec, i = S.secs.indexOf(id);
     if (i < 0) S.secs.push(id); else S.secs.splice(i, 1);
-    b.setAttribute('aria-pressed', String(i < 0)); apply();
+    b.setAttribute('aria-pressed', String(i < 0)); leaveOnly(); apply();
   });
   $('#catSort').addEventListener('change', function (e) { S.sort = e.target.value; apply(); });
   $('#catView').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-view]'); if (!b || b.dataset.view === S.view) return;
-    S.view = b.dataset.view;
+    var b = e.target.closest('[data-view]'); if (!b || (b.dataset.view === S.view && !S.only)) return;
+    S.view = b.dataset.view; leaveOnly();
     $$('[data-view]', this).forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
     apply();
   });
   function reset() {
-    S.secs = []; S.fl = [FLOOR_MIN, FLOOR_MAX]; S.ar = [AREA_MIN, AREA_MAX];
+    leaveOnly(); S.secs = []; S.fl = [FLOOR_MIN, FLOOR_MAX]; S.ar = [AREA_MIN, AREA_MAX];
     $$('[data-sec]', filtersEl).forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
     syncRange('fl'); syncRange('ar'); apply();
   }
   $('#catReset').addEventListener('click', reset);
   root.addEventListener('click', function (e) {
     if (e.target.closest('[data-reset]')) { reset(); return; }
+    var h = e.target.closest('[data-fav]'); if (h) { toggleFav(h.dataset.fav); return; }
     var w = e.target.closest('[data-walk]'); if (w) { walk(BY_ID[w.dataset.walk]); return; }
     var o = e.target.closest('[data-open]'); if (o) { openFlat(o.dataset.open); return; }
   });
@@ -331,7 +406,6 @@
     if (opts.type) { var t = TYPES[opts.type]; S.sub = t.rooms >= 2 ? (t.euro ? 'euro' : 'classic') : 'any'; setTab(String(t.rooms)); }
     else if (opts.tab != null) setTab(String(opts.tab));
     else if (!current.length) apply();
-    if (!opts.silent) setHash('#kvartiry-vse');
     setTimeout(function () { $('#catTitle').focus({ preventScroll: true }); }, 60);
   }
   function close() {
@@ -339,20 +413,16 @@
     sheetOpen(false);
     root.classList.remove('is-open', 'is-solo'); root.inert = true; root.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('cat-open'); solo = false;
-    setHash('');
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   $('#catClose').addEventListener('click', close);
-  function setHash(h) {
-    try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {}
-  }
 
   /* ───────── окно квартиры ───────── */
   var fl = null, solo = false;
   function rowsHTML(list) { return '<dl class="fl-rows">' + list.filter(Boolean).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; }
-  function openFlat(id, silent) {
+  function openFlat(id) {
     var f = BY_ID[id]; if (!f) return;
-    fl = f;
+    fl = f; modal.dataset.id = f.id;      // по нему nav.js пишет адрес #kv-…
     var t = TYPES[f.type], p = priceOf(f), ho = handover(f), wa = W[f.st] && W[f.st].apts[f.n];
     var rooms = wa ? wa.rooms.slice().sort(function (a, b) { return b.a - a.a; }) : [];
     var subj = encodeURIComponent('Квартира: ' + t.name + ', ' + fmt(f.total, 2) + ' м², секция ' + f.sec + ', этаж ' + f.floor);
@@ -366,7 +436,7 @@
         '<h2 class="fl-area" id="flatTitle">' + fmt(f.total, 2) + ' <span>м²</span></h2>' +
         (p ? '<p class="fl-price">' + fmt(p.sum) + ' ₽<span>' + fmt(p.m2) + ' ₽ за м²</span></p>' : '') +
         '<p class="fl-mort"><b>2%</b><span>Ипотека для всех. Условия и расчёт платежа — в отделе продаж</span></p>' +
-        (TEL ? '<a class="fl-tel" href="tel:' + TEL.replace(/[^\d+]/g, '') + '">Отдел продаж: ' + TEL + '</a>' : '') +
+        (TEL ? '<a class="fl-tel" href="' + TELHREF + '">Отдел продаж: ' + TEL + '</a>' : '') +
         rowsHTML([['Этаж', f.floor + ' из 16'], ['Секция', String(f.sec)], ['Очередь', ROMAN[f.phase]], ho ? ['Срок сдачи', ho] : null,
           ['Площадь квартиры', fmt(f.flat, 2) + ' м²'], ['Жилая площадь', fmt(f.live, 2) + ' м²']]) +
         (rooms.length ? '<p class="fl-sub">Комнаты</p><ul class="fl-rooms">' + rooms.map(function (r) { return '<li><span>' + r.name + '</span><b>' + fmt(r.a, 1) + ' м²</b></li>'; }).join('') + '</ul>' : '') +
@@ -375,12 +445,13 @@
           (window.ALTA_docsNote ? window.ALTA_docsNote() : '') + '<a href="#dokumenty" data-docs>Документы застройщика</a></p>' +
       '</div>';
     $('#flatActs').innerHTML =
-      '<button type="button" class="btn btn-solid" data-act="walk">Прогуляться в 3D</button>' +
+      (M && TEL ? '<a class="btn btn-solid" href="' + TELHREF + '">Позвонить</a>' : '<button type="button" class="btn btn-solid" data-act="walk">Прогуляться в 3D</button>') +
       '<a class="btn btn-line" data-act="price" href="mailto:' + MAIL + '?subject=' + subj + '&body=' + body + '">' + (p ? 'Забронировать' : 'Узнать цену') + '</a>' +
-      '<button type="button" class="fl-link" data-act="floor">Показать на этаже</button>' +
-      '<button type="button" class="fl-link" data-act="share">Поделиться</button>';
+      (M && TEL ? '<button type="button" class="fl-link" data-act="walk">Прогулка в 3D</button>' : '') +
+      '<button type="button" class="fl-link" data-act="floor">Показать на этаже</button>';
+    $('#flatTools').innerHTML = favBtn(f.id, 'fl-tool') +
+      '<button type="button" class="fl-tool" data-act="share" aria-label="Поделиться" title="Поделиться">' + IC.share + '</button>';
     modal.classList.add('is-open'); modal.inert = false; modal.setAttribute('aria-hidden', 'false');
-    if (!silent) setHash('#kv-' + f.id);
     document.title = t.name + ' ' + fmt(f.total, 2) + ' м² — ЖК Первый, Краснодон';
     setTimeout(function () { $('#flatClose').focus({ preventScroll: true }); }, 40);
   }
@@ -390,7 +461,6 @@
     modal.classList.remove('is-open'); modal.inert = true; modal.setAttribute('aria-hidden', 'true');
     document.title = baseTitle;
     if (solo && !quiet) { close(); return; }
-    if (!quiet) setHash('#kvartiry-vse');
     var c = fl && $('[data-flat="' + fl.id + '"] .cat-card-hit', listEl); if (c && !quiet) c.focus({ preventScroll: true });
   }
   $('#flatClose').addEventListener('click', function () { closeFlat(); });
@@ -418,10 +488,13 @@
   function share(f) {
     var t = TYPES[f.type], url = location.origin + location.pathname + '#kv-' + f.id,
         text = t.name + ' ' + fmt(f.total, 2) + ' м², секция ' + f.sec + ', этаж ' + f.floor;
+    sendLink(url, text, 'Ссылка на квартиру скопирована');
+  }
+  function sendLink(url, text, okText) {
     if (navigator.share) { navigator.share({ title: text, text: text, url: url }).catch(function () {}); return; }
-    var done = function () { say('Ссылка на квартиру скопирована'); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt('Ссылка на квартиру', url); });
-    else prompt('Ссылка на квартиру', url);
+    var done = function () { say(okText); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { prompt('Скопируйте ссылку', url); });
+    else prompt('Скопируйте ссылку', url);
   }
 
   // Esc: сначала окно квартиры, потом шторка, потом каталог (если поверх не открыт 3D-выбор или прогулка)
@@ -443,20 +516,35 @@
   }, true);
 
   function fromHash(h) {
-    h = decodeURIComponent(typeof h === 'string' ? h : location.hash || '');
+    h = typeof h === 'string' ? h : location.hash || '';
+    try { h = decodeURIComponent(h); } catch (e) { return false; }
     var m = /^#kv-(\d+-\d+-\d+)$/.exec(h);
-    if (m && BY_ID[m[1]]) { open({ silent: true }); openFlat(m[1]); return true; }
-    if (h === '#kvartiry-vse') { open(); return true; }
+    var here = root.classList.contains('is-open');
+    if (m && BY_ID[m[1]]) {
+      if (here && modal.classList.contains('is-open') && fl && fl.id === m[1]) return true;
+      if (!here) open(); openFlat(m[1]); return true;
+    }
+    if (h === '#kvartiry-vse') { if (!here) open(); return true; }
+    m = /^#podborka-(.+)$/.exec(h);
+    if (m) {
+      var ids = m[1].split('.').filter(function (id, i, a) { return BY_ID[id] && a.indexOf(id) === i; });
+      if (!ids.length) return false;
+      if (here && S.only && S.only.kind === 'shared' && S.only.ids.join() === ids.join()) return true;   // вернулись из карточки — список на месте
+      S.only = { kind: 'shared', ids: ids };
+      if (!here) open(); apply(); return true;
+    }
     return false;
   }
   window.addEventListener('hashchange', function () { fromHash(); });
+  saveFav();
+  var call = $('#catCall'); if (call && TEL) { call.href = TELHREF; call.hidden = false; }
   fromHash(window.ALTA_hash0 || location.hash);
 
   window.ALTA_openCatalog = open;
   // solo — только окно квартиры поверх того, откуда его открыли (выбор по этажам, 3D-выбор); закрытие возвращает туда же
   window.ALTA_openFlat = function (id, o) {
     if (o && o.solo && !root.classList.contains('is-open')) { solo = true; root.classList.add('is-solo'); }
-    open({ silent: true }); openFlat(id);
+    open(); openFlat(id);
   };
   window.ALTA_planSVG = planSVG;
 })();

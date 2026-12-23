@@ -12,6 +12,7 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // телефон: отдельная мобильная версия — обычная прокрутка, без видео-переходов и полноэкранных сцен
   var M = document.documentElement.classList.contains('m');
+  var NAV = window.ALTA_nav;                         // история браузера: кнопка «Назад»
 
   var SC = D.scenes;
   var IDS = SC.map(function (s) { return s.id; });
@@ -25,7 +26,7 @@
 
   /* ───────── Кадры сцен ───────── */
   // облегчённые кадры и ролики для телефонов
-  var LITE = Math.min(screen.width, screen.height) <= 820 || (navigator.connection && navigator.connection.saveData);
+  var LITE = M || Math.min(screen.width, screen.height) <= 820 || (navigator.connection && navigator.connection.saveData);
   function lite(u) { return LITE ? u.replace(/assets\/(img|video)\//, 'assets/$1/m/') : u; }
   var plates = {};
   SC.forEach(function (s) {
@@ -209,7 +210,7 @@
     var n = SC[idx(id) + 1];
     body.classList.toggle('is-last', !n);
     nextLabel.textContent = n ? n.name : '';
-    if (!M && !modalOpen()) try { history.replaceState(null, '', id === 'top' ? location.pathname + location.search : '#' + id); } catch (e) {}
+    if (NAV) NAV.view(id);
     window.dispatchEvent(new CustomEvent('alta:view', { detail: id }));
   }
 
@@ -337,7 +338,14 @@
     var id = el.dataset.go || el.getAttribute('href').slice(1);
     if (!views[id]) return;
     e.preventDefault();
-    if (M) { closeMenu(); scrollToView(id); } else go(id);
+    closeMenu();
+    if (!M && (busy || id === current)) return;
+    var run = function () { if (M) scrollToView(id); else go(id); };
+    if (NAV) NAV.visit(id, run); else run();
+  });
+  if (NAV) NAV.onPop(function (id) {                 // «Назад» между разделами; на телефоне место прокрутки вернёт сам браузер
+    if (M) return;
+    (function step() { if (busy) setTimeout(step, 150); else go(id); })();
   });
   nextBtn.addEventListener('click', function () { go('next'); });
 
@@ -476,7 +484,7 @@
       if (s.id === 'top') {
         var hi = new Image(); hi.className = 'm-hero-img'; hi.alt = ''; hi.decoding = 'async';
         try { hi.fetchPriority = 'high'; } catch (e) {}
-        hi.src = lite(s.img); v.insertBefore(hi, v.firstChild); return;
+        hi.src = 'assets/img/m/aerial.webp'; v.insertBefore(hi, v.firstChild); return;
       }
       if (NOPIC[s.id]) return;
       var fig = document.createElement('figure'); fig.className = 'm-pic';
@@ -485,7 +493,7 @@
     });
     // загрузка: ждём только картинку первого экрана
     var hero = $('.m-hero-img');
-    within(new Promise(function (r) { if (hero.complete) r(); else hero.onload = hero.onerror = r; }), 3000).then(function () {
+    within(new Promise(function (r) { if (hero.complete) r(); else hero.onload = hero.onerror = r; }), 900).then(function () {
       bar.style.width = '100%'; return wait(150);
     }).then(function () { document.documentElement.classList.add('is-ready'); });
     // какая секция на экране: подсветка меню, счётчики, 3D-генплан рисуется только когда виден
@@ -547,6 +555,10 @@
   /* ───────── Старт ───────── */
   var bar = $('#loaderBar');
   var startId = views[location.hash.slice(1)] ? location.hash.slice(1) : 'top';
+  try {                                              // страница перестроилась после поворота экрана — вернуться в тот же раздел
+    var keep = sessionStorage.getItem('alta-view'); sessionStorage.removeItem('alta-view');
+    if (keep && views[keep] && startId === 'top') startId = keep;
+  } catch (e) {}
   if (M) { mobileStart(startId); return; }
   setActive(startId);
   var first = loadPlate(startId).then(function () { bar.style.width = '60%'; });

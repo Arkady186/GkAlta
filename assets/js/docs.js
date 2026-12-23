@@ -84,20 +84,17 @@
 
   /* ───────── открыть / закрыть ───────── */
   var lastFocus = null;
-  function setHash(h) { try { history.replaceState(null, '', h || location.pathname + location.search); } catch (e) {} }
-  function open(silent) {
+  function open() {
     lastFocus = document.activeElement;
     root.classList.add('is-open'); root.inert = false; root.setAttribute('aria-hidden', 'false');
     document.body.classList.add('docs-open');
     var nav = document.getElementById('nav'); if (nav && nav.classList.contains('is-open')) { nav.classList.remove('is-open'); var bg = document.getElementById('burger'); if (bg) bg.setAttribute('aria-expanded', 'false'); }
     $('.docs-body', root).scrollTop = 0;
-    if (!silent && !document.body.classList.contains('cat-open')) setHash('#dokumenty');
     setTimeout(function () { $('#docsTitle').focus({ preventScroll: true }); }, 60);
   }
   function close() {
     root.classList.remove('is-open'); root.inert = true; root.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('docs-open');
-    if (location.hash === '#dokumenty') setHash('');
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   $('#docsClose').addEventListener('click', close);
@@ -106,7 +103,7 @@
     var c = e.target.closest('[data-docs]'); if (!c) return;
     e.preventDefault(); e.stopPropagation(); open();
   }, true);
-  function fromHash(h) { if (decodeURIComponent(h || '') === '#dokumenty') { open(true); setHash('#dokumenty'); } }
+  function fromHash(h) { try { h = decodeURIComponent(h || ''); } catch (e) { return; } if (h === '#dokumenty') { if (!root.classList.contains('is-open')) open(); } }
   window.addEventListener('hashchange', function () { fromHash(location.hash); });
   fromHash(window.ALTA_hash0 || location.hash);
 

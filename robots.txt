@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: http://gk-alta.ru/sitemap.xml
