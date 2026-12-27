@@ -7,7 +7,7 @@
 <title>Прогулка по ЖК «Первый» — Краснодон, ГК Альта</title>
 <meta name="description" content="Посмотрите на ЖК «Первый» в Краснодоне с высоты, спуститесь к фасадам и загляните во двор днём и вечером.">
 <link rel="icon" href="favicon.ico">
-<link rel="preload" href="tour-air-day.svg" as="image" fetchpriority="high">
+<link rel="preload" href="shot-3400.jpg" as="image" fetchpriority="high">
 <link rel="preload" href="assets/fonts/forum-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Forum;src:url(assets/fonts/forum-cyrillic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0400-052F}
@@ -15,7 +15,7 @@
 @font-face{font-family:Onest;src:url(assets/fonts/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
 :root{--edge:4.4vw;--ivory:#fff8e9;--pine:#172f26;--hair:1px solid #fff9e789}
-html{scroll-snap-type:y mandatory;scrollbar-width:none;background:#1b3028;color:var(--ivory);font:clamp(14px,1.08vw,20px) Onest,Arial,sans-serif}
+html{overflow:hidden;scrollbar-width:none;background:#1b3028;color:var(--ivory);font:clamp(14px,1.08vw,20px) Onest,Arial,sans-serif}
 html::-webkit-scrollbar{display:none}
 body,h1,h2,p{margin:0}
 body{overscroll-behavior-y:none}
@@ -23,14 +23,11 @@ button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;touch-ac
 button{padding:0;border:0;background:none}
 :focus-visible{outline:3px solid #e0b570;outline-offset:5px}
 svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
-.stop{height:100vh;scroll-snap-align:start;scroll-snap-stop:always}
 main{position:fixed;inset:0;isolation:isolate;overflow:hidden;background:linear-gradient(140deg,#596a54,#16251e)}
 #view,.shade,.shot,.shot img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #view{z-index:-2;overflow:hidden}
 .shot{overflow:hidden;opacity:0;backface-visibility:hidden}
-.shot:first-child{opacity:1;transform-origin:44% 86%}
-.shot:nth-child(2){transform-origin:61% 49%}
-.shot:last-child{transform-origin:59% 57%}
+.shot:first-child{opacity:1;}
 .shot img{object-fit:cover}
 .shot img+img{opacity:0}
 .shade{z-index:-1;background:
@@ -53,9 +50,9 @@ nav button:hover:after,nav button[aria-current=true]:after{transform:scaleX(1)}
 #copy{position:absolute;left:var(--edge);bottom:18vh;pointer-events:none}
 .place{gap:1.2em;text-transform:uppercase;font-size:clamp(11px,.86vw,17px);font-weight:500;letter-spacing:.28em;text-shadow:0 1px 8px #132319bf}
 .place i{height:1em;width:1px;transform:rotate(25deg);background:currentColor}
-h1{font:400 clamp(98px,min(10.7vw,19vh),246px)/.96 Forum,Georgia,serif;letter-spacing:-.057em;margin:.1em 0 0 -.036em;text-shadow:0 2px 23px #0002}
+h1{font:400 clamp(98px,min(10.7vw,19vh),246px)/.96 Forum,Georgia,serif;letter-spacing:-.028em;margin:.1em 0 0 -.036em;text-shadow:0 2px 23px #0002}
 #copy.detail{bottom:16.6vh}
-.detail h1{font-size:clamp(74px,min(7.7vw,14vh),176px);letter-spacing:-.043em}
+.detail h1{font-size:clamp(74px,min(7.7vw,14vh),176px);letter-spacing:-.022em}
 #description{max-width:32em;font-size:1.035em;line-height:1.5;text-shadow:0 1px 8px #081510}
 #description:not(:empty){margin-top:.9em}
 footer{bottom:5.1vh;height:3.55em}
@@ -94,15 +91,24 @@ dialog .place{font-size:.72em;text-shadow:none}
 .link:hover{text-decoration:underline}
 @media(max-width:1100px){nav{gap:1.45em}:root{--edge:3.4vw}.action{gap:.6em;padding:.78em 1.1em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#view video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none;transform-origin:center bottom}
+#view video.active{opacity:1}
+#copy{transition:opacity .48s ease,transform .55s ease}
+.travelling #copy{opacity:0;transform:translateY(16px);transition-duration:.22s}
+.travelling #advance{visibility:hidden}
+#skip{position:absolute;left:50%;transform:translateX(-50%);border:1px solid #fff8;border-radius:50px;padding:.72em 1.2em;background:#10231942}
+#skip span{margin-left:.6em}
+#skip:hover{background:var(--ivory);color:var(--pine)}
+@media(prefers-reduced-motion:reduce){#copy{transition:none}}
 </style>
 </head>
 <body>
-<div aria-hidden="true"><div class="stop"></div><div class="stop"></div><div class="stop"></div></div>
 <main>
 <div id="view" aria-hidden="true">
-  <div class="shot"><img src="tour-air-day.svg" fetchpriority="high" alt=""><img data-src="tour-air-night.svg" alt=""></div>
-  <div class="shot"><img data-src="tour-street-day.svg" alt=""><img data-src="tour-street-dusk.svg" alt=""><img data-src="tour-street-night.svg" alt=""></div>
-  <div class="shot"><img data-src="tour-yard-day.svg" alt=""><img data-src="tour-yard-night.svg" alt=""></div>
+  <div class="shot"><img src="shot-3400.jpg" fetchpriority="high" alt=""><img data-src="shot-7400.jpg" alt=""></div>
+  <div class="shot"><img data-src="shot-3460.jpg" alt=""><img data-src="tour-street-dusk.svg" alt=""><img data-src="shot-7460.jpg" alt=""></div>
+  <div class="shot"><img data-src="shot-3556.jpg" alt=""><img data-src="shot-7556.jpg" alt=""></div>
+  <video id="flight" muted playsinline disablepictureinpicture preload="auto"></video>
 </div>
 <div class="shade"></div>
 <header>
@@ -133,6 +139,7 @@ dialog .place{font-size:.72em;text-shadow:none}
   <button class="round" id="advance" title="Спуститься к домам" aria-label="Спуститься к домам">
     <svg viewBox="0 0 24 24"><path d="M12 2v19M4 13l8 8 8-8"/></svg>
   </button>
+  <button id="skip" hidden>Пропустить <span>→</span></button>
   <div class="modes" role="group" aria-label="Время суток">
     <button aria-label="День" title="День" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
     <button aria-label="Ночь" title="Ночь" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21.2 14A9.4 9.4 0 0 1 10 2.8 9.4 9.4 0 1 0 21.2 14Z"/></svg></button>
@@ -144,7 +151,7 @@ dialog .place{font-size:.72em;text-shadow:none}
   <div class="place">ГК Альта</div><h2 id="aboutTitle">ЖК «Первый»</h2>
   <p>Краснодон, улица Красных Шахтёров</p>
   <p>Четыре группы домов образуют квартал с зелёными дворами. На первых этажах запланированы магазины, кафе и сервисы. Жилые этажи начинаются со второго.</p>
-  <p>Прогуляйтесь по кварталу с помощью колеса мыши или стрелок на клавиатуре. Значок луны включает вечернее освещение.</p>
+  <p>Колесо мыши или стрелки на клавиатуре перемещают вас между панорамой, улицей и двором. Значок луны включает вечернее освещение.</p>
   <a class="link" href="./#dokumenty">Документы проекта <span>↗</span></a>
 </dialog>
 <dialog id="contact" aria-labelledby="contactTitle">
@@ -159,7 +166,7 @@ dialog .place{font-size:.72em;text-shadow:none}
 const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const shots = all('.shot');
-const stops = all('.stop');
+
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const modes = all('.modes button');
 const advance = $('#advance');
@@ -197,16 +204,6 @@ function prepare(i,dark) {
   const list=dark ? [...s.children] : [s.firstElementChild];
   return Promise.all(list.map(fetchPlate)).then(flags=>flags.every(Boolean));
 }
-function warm(i){
-  if(navigator.connection?.saveData) return;
-  const next=i===2 ? 1 : i+1;
-  prepare(next,desiredLight);
-  const job=()=>{ if(current===i) prepare(i,1) };
-  if('requestIdleCallback' in window) requestIdleCallback(job,{timeout:1500});
-  else setTimeout(job,600);
-}
-let current=-1, position=0, target=0, desiredLight=0, light=0, pending=0;
-let flight=null, lighting=null, frame=0, started=false;
 function describe(i){
   if(current===i) return;
   current=i;
@@ -224,87 +221,173 @@ function describe(i){
     b.classList.toggle('lit',+b.dataset.go<=i);
   }
 }
-function paint(){
-  // Aerial zoom aims at the commercial building. Enter street from above,
-  // then move towards the entrance, shifting the viewpoint into the yard.
-  const a=clamp(position), b=clamp(position-1);
-  const first=smooth(.33,.66,a), second=smooth(.33,.66,b);
-  const active=position<.5?0:position<1.5?1:2;
-  describe(active);
-  const distance=Math.abs(active-position);
-  const fade=motion.matches?1:1-smooth(.06,.37,distance);
-  copy.style.opacity=fade;
-  copy.style.transform='translate3d(0,'+((active-position)*58)+'px,0)';
-  const zoom=motion.matches?[1,1,1]:[1+a*a*1.54,1+.21*(1-a)+.52*b*b,1+.22*(1-b)];
-  const opacity=[first===1?0:1,second===1?0:first,second];
-  shots.forEach((s,i)=>{
-    s.style.opacity=opacity[i];
-    if(!opacity[i])return;
-    const y=motion.matches?0:i===0?-a*a*3:i===1?(1-a)*8-b*b*6:(1-b)*4;
-    s.style.transform='translate3d(0,'+y+'%,0) scale('+zoom[i]+')';
-    if(s.children.length===3){
-      s.children[1].style.opacity=smooth(0,.52,light);
-      s.lastElementChild.style.opacity=smooth(.44,1,light);
-    }else {
-      s.lastElementChild.style.opacity=smooth(.08,1,light);
+
+// Four independently encoded legs per lighting mode, all played forward.
+const clips={'01':'descent','12':'garden','21':'lift','10':'panorama'};
+const stage=$('main');
+const skip=$('#skip');
+const film=$('#flight');
+const saveData=navigator.connection?.saveData;
+let current=-1, target=0, light=0, desiredLight=0, busy=false, cancelFlight=null;
+function show(i,level){
+  const shot=shots[i];
+  if(shot.children.length===3){
+    shot.children[1].style.opacity=smooth(0,.52,level);
+    shot.lastElementChild.style.opacity=smooth(.44,1,level);
+  } else shot.lastElementChild.style.opacity=smooth(.08,1,level);
+}
+function rest(i){
+  show(i,light);
+  shots.forEach((el,j)=>el.style.opacity=Number(i===j));
+  describe(i);
+}
+function prepareMovie(from,to,mode){
+  const file='flight-'+(mode?'night':'day')+'-'+clips[''+from+to]+'.mp4';
+  if(film.getAttribute('src')!==file||film.error){
+    film.muted=true;
+    film.src=file;
+    film.load();
+  }
+}
+function warm(){
+  if(saveData)return;
+  const i=current;
+  const job=()=>{
+    if(i!==current||busy||target!==i)return;
+    const next=i===2?1:i+1;
+    if(!motion.matches)prepareMovie(i,next,light);
+    prepare(next,light);
+    if(!light)prepare(i,1);
+  };
+  if(window.requestIdleCallback)requestIdleCallback(job,{timeout:1300});
+  else setTimeout(job,400);
+}
+function tween(ms,draw){
+  if(motion.matches){draw(1);return Promise.resolve()}
+  return new Promise(resolve=>{
+    const begin=performance.now();
+    function update(now){
+      const t=clamp((now-begin)/ms);
+      draw(t);
+      if(t<1)requestAnimationFrame(update);
+      else resolve();
     }
+    requestAnimationFrame(update);
   });
 }
-function tick(now){
-  frame=0;
-  if(flight){
-    const t=clamp((now-flight.start)/flight.ms);
-    position=flight.from+(flight.to-flight.from)*ease(t);
-    if(t===1){position=flight.to;flight=null;warm(Math.round(position))}
-  }
-  if(lighting){
-    const t=clamp((now-lighting.start)/lighting.ms);
-    light=lighting.from+(lighting.to-lighting.from)*t;
-    if(t===1){light=lighting.to;lighting=null}
-  }
-  paint();
-  if(flight||lighting)schedule();
+async function dissolve(to){
+  const from=current;
+  show(to,light);
+  // Upper layer fades, lower layer stays opaque throughout.
+  const upper=shots[Math.max(from,to)];
+  shots[Math.min(from,to)].style.opacity=1;
+  await tween(400,t=>{upper.style.opacity=from<to?ease(t):1-ease(t)});
+  rest(to);
 }
-function schedule(){if(!frame)frame=requestAnimationFrame(tick)}
+function project(to){
+  const leg=''+current+to;
+  prepareMovie(current,to,light);
+  return new Promise(resolve=>{
+    let finished=false, tick=0, progressAt=0, last=-1,visible=false;
+    function finish(ok){
+      if(finished)return;
+      finished=true;
+      cancelFlight=null;
+      clearTimeout(fail);
+      clearTimeout(hint);
+      statusLine.textContent='';
+      cancelAnimationFrame(tick);
+      film.onerror=film.onended=film.onplaying=null;
+      film.pause();
+      if(visible||ok)rest(to);
+      film.classList.remove('active');
+      film.style.transform='';
+      resolve(visible||ok);
+    }
+    cancelFlight=()=>finish(true);
+    const fail=setTimeout(()=>finish(false),6000);
+    const hint=setTimeout(()=>{
+      if(!visible)statusLine.textContent='Загружаем видео…';
+    },650);
+    film.onerror=()=>finish(false);
+    film.onended=()=>finish(true);
+    function follow(now){
+      if(finished)return;
+      const t=film.currentTime;
+      if(leg==='01'||leg==='10'){
+        // Frame the lower part of the panorama as the camera tilts.
+        const f=leg==='01'?t*24:60-t*24;
+        const crop=.16*smooth(15,36,f)*(1-smooth(36,56,f));
+        film.style.transform='scale('+(1+crop)+')';
+      }
+      if(t>last+.005){last=t;progressAt=now}
+      if(now-progressAt>3500){finish(false);return}
+      if(!visible&&film.readyState>=2&&!film.seeking){
+        visible=true;
+        clearTimeout(fail);
+        film.classList.add('active');
+        statusLine.textContent='';
+      }
+      tick=requestAnimationFrame(follow);
+    }
+    if(film.currentTime>0)film.currentTime=0;
+    film.play().then(()=>{
+      if(finished)return;
+      progressAt=performance.now();
+      tick=requestAnimationFrame(follow);
+    }).catch(()=>finish(false));
+  });
+}
+async function drive(){
+  if(busy)return;
+  busy=true;
+  try {
+    while(current!==target||light!==desiredLight){
+      const changing=light!==desiredLight;
+      const nextLight=desiredLight;
+      const to=changing?current:current+Math.sign(target-current);
+      if(!changing&&!motion.matches)prepareMovie(current,to,light);
+      const hint=setTimeout(()=>statusLine.textContent='Загружаем ракурс…',750);
+      const ready=await prepare(to,light||nextLight);
+      clearTimeout(hint);
+      statusLine.textContent='';
+      if(!ready)throw Error('image');
+      if(changing){
+        if(nextLight!==desiredLight)continue;
+        await tween(2650,t=>show(current,light+(nextLight-light)*t));
+        light=nextLight;
+      }else{
+        if(Math.sign(target-current)!==Math.sign(to-current))continue;
+        stage.classList.add('travelling');
+        skip.hidden=motion.matches;
+        const played=!motion.matches&&await project(to);
+        if(!played)await dissolve(to);
+        if(current===target||target===to||light!==desiredLight){
+          stage.classList.remove('travelling');
+          skip.hidden=true;
+        }
+      }
+    }
+  }catch(error){
+    target=current;
+    desiredLight=light;
+    indicate();
+    rest(current);
+    statusLine.textContent='Попробуйте ещё раз, когда восстановится соединение.';
+  }finally{
+    busy=false;skip.hidden=true;
+    stage.classList.remove('travelling');
+    warm();
+  }
+}
+function go(i){
+  target=Math.max(0,Math.min(2,i));
+  drive();
+}
+skip.onclick=()=>{if(cancelFlight)cancelFlight()};
 function indicate(){
   $('.modes').classList.toggle('dark',!!desiredLight);
   modes.forEach((el,i)=>el.setAttribute('aria-pressed',String(desiredLight===i)));
-}
-async function sync(){
-  const ticket=++pending;
-  const start=Math.floor(Math.min(position,target));
-  const end=Math.ceil(Math.max(position,target));
-  const indices=Array.from({length:end-start+1},(_,k)=>k+start);
-  const hint=setTimeout(()=>{if(ticket===pending)statusLine.textContent='Загружаем ракурс…'},450);
-  const ok=await Promise.all(indices.map(i=>prepare(i,light>0||desiredLight)));
-  clearTimeout(hint);
-  if(ticket!==pending)return;
-  if(ok.includes(false)){
-    desiredLight=Math.round(light);indicate();
-    statusLine.textContent='Не удалось загрузить кадр. Повторите переход.';
-    target=Math.max(0,current);
-    window.scrollTo(0,stops[target].offsetTop);
-    return;
-  }
-  statusLine.textContent='';
-  const now=performance.now();
-  if(target===position) flight=null;
-  if(target!==position && flight?.to!==target){
-    const ms=motion.matches?1:Math.max(560,1350*Math.abs(position-target));
-    flight={from:position,to:target,start:now,ms};
-  }
-  if(light===desiredLight) lighting=null;
-  if(light!==desiredLight && lighting?.to!==desiredLight){
-    const ms=motion.matches?1:Math.max(350,2650*Math.abs(light-desiredLight));
-    lighting={from:light,to:desiredLight,start:now,ms};
-  }
-  if(!started){started=true;warm(target)}
-  schedule();
-}
-function go(i){
-  i=Math.max(0,Math.min(2,i));
-  window.scrollTo({top:stops[i].offsetTop,behavior:'instant'});
-  if(i!==target||statusLine.textContent){target=i;sync()}
 }
 // Keep one physical wheel gesture to one stop, including touchpad inertia.
 let wheelTime=-Infinity, wheelDir=0, wheelSum=0, wheelAt=-Infinity;
@@ -322,10 +405,6 @@ window.addEventListener('wheel',e=>{
   wheelSum=Infinity; wheelAt=now;
   go(target+dir);
 },{passive:false});
-window.addEventListener('scroll',()=>{
-  const next=Math.round(clamp(scrollY/(stops[2].offsetTop||1))*2);
-  if(next!==target){target=next;sync()}
-},{passive:true});
 window.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||$('dialog[open]'))return;
   const commands={ArrowDown:target+1,ArrowRight:target+1,PageDown:target+1,
@@ -339,7 +418,7 @@ modes.forEach((button,i)=>button.onclick=()=>{
   if(i===desiredLight)return;
   desiredLight=i;
   indicate();
-  sync();
+  drive();
 });
 for(const button of all('[data-dialog]')){
   const dialog=document.getElementById(button.dataset.dialog);
@@ -350,8 +429,10 @@ for(const button of all('[data-dialog]')){
     if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
   };
 }
-describe(0);
-sync();
+
+rest(0);
+prepare(0,0).then(ok=>{if(ok)warm();else statusLine.textContent='Обновите страницу, чтобы загрузить панораму.'});
+
 </script>
 </body>
 </html>
