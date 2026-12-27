@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Прогулка по ЖК «Первый» — Краснодон, ГК Альта</title>
+<meta name="description" content="Посмотрите на ЖК «Первый» в Краснодоне с высоты, спуститесь к фасадам и загляните во двор днём и вечером.">
+<link rel="icon" href="favicon.ico">
+<link rel="preload" href="tour-air-day.svg" as="image" fetchpriority="high">
+<link rel="preload" href="assets/fonts/forum-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Forum;src:url(assets/fonts/forum-cyrillic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:Onest;src:url(assets/fonts/onest-cyrillic-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:Onest;src:url(assets/fonts/onest-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+:root{--edge:4.4vw;--ivory:#fff8e9;--pine:#172f26;--hair:1px solid #fff9e789}
+html{scroll-snap-type:y mandatory;scrollbar-width:none;background:#1b3028;color:var(--ivory);font:clamp(14px,1.08vw,20px) Onest,Arial,sans-serif}
+html::-webkit-scrollbar{display:none}
+body,h1,h2,p{margin:0}
+body{overscroll-behavior-y:none}
+button,a{font:inherit;color:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button{padding:0;border:0;background:none}
+:focus-visible{outline:3px solid #e0b570;outline-offset:5px}
+svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.stop{height:100vh;scroll-snap-align:start;scroll-snap-stop:always}
+main{position:fixed;inset:0;isolation:isolate;overflow:hidden;background:linear-gradient(140deg,#596a54,#16251e)}
+#view,.shade,.shot,.shot img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#view{z-index:-2;overflow:hidden}
+.shot{overflow:hidden;opacity:0;backface-visibility:hidden}
+.shot:first-child{opacity:1;transform-origin:44% 86%}
+.shot:nth-child(2){transform-origin:61% 49%}
+.shot:last-child{transform-origin:59% 57%}
+.shot img{object-fit:cover}
+.shot img+img{opacity:0}
+.shade{z-index:-1;background:
+linear-gradient(180deg,rgba(8,19,16,.65),rgba(11,21,18,.22) 16%,transparent 31%,transparent 52%,rgba(5,14,10,.24) 73%,rgba(4,13,10,.68)),
+radial-gradient(ellipse 62% 61% at 0% 84%,rgba(4,16,13,.8),transparent 85%),
+linear-gradient(112deg,#24170314,#e6b25308)}
+header,nav,.action,footer,.track,.modes,.round,.place,.link,.dots{display:flex;align-items:center}
+header,footer{position:absolute;left:var(--edge);right:var(--edge);justify-content:space-between}
+header{top:0;height:clamp(76px,10.5vh,118px);border-bottom:1px solid #fff9eb70}
+.brand{display:block;line-height:0}
+.brand img{width:clamp(140px,12.2vw,230px);height:auto;filter:brightness(0) invert(1)}
+nav{gap:clamp(24px,3vw,65px)}
+nav button{position:relative;line-height:2.3;text-shadow:0 1px 7px #16251766}
+nav button:after{content:"";position:absolute;bottom:0;left:0;right:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .35s}
+nav button:hover:after,nav button[aria-current=true]:after{transform:scaleX(1)}
+.action{background:var(--ivory);color:var(--pine);padding:.88em 1.45em;gap:1.1em;border-radius:3em;font-weight:500;transition:background .28s}
+.action:hover{background:#f3ddb9}
+.action svg{width:1.12em;height:1.12em;transition:transform .3s}
+.action:hover svg{transform:translate(2px,-2px)}
+#copy{position:absolute;left:var(--edge);bottom:18vh;pointer-events:none}
+.place{gap:1.2em;text-transform:uppercase;font-size:clamp(11px,.86vw,17px);font-weight:500;letter-spacing:.28em;text-shadow:0 1px 8px #132319bf}
+.place i{height:1em;width:1px;transform:rotate(25deg);background:currentColor}
+h1{font:400 clamp(98px,min(10.7vw,19vh),246px)/.96 Forum,Georgia,serif;letter-spacing:-.057em;margin:.1em 0 0 -.036em;text-shadow:0 2px 23px #0002}
+#copy.detail{bottom:16.6vh}
+.detail h1{font-size:clamp(74px,min(7.7vw,14vh),176px);letter-spacing:-.043em}
+#description{max-width:32em;font-size:1.035em;line-height:1.5;text-shadow:0 1px 8px #081510}
+#description:not(:empty){margin-top:.9em}
+footer{bottom:5.1vh;height:3.55em}
+.track{gap:1.15em;font-size:1.08em;font-variant-numeric:tabular-nums}
+.track>span:last-child{color:#fff9}
+.dots{width:clamp(130px,11vw,260px);position:relative;gap:5px}
+.dots button{height:38px;flex:1;position:relative}
+.dots button:before,.dots button:after{content:"";position:absolute;inset:calc(50% - 1px) 0 auto;height:2px;background:#fffae761}
+.dots button:after{background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .55s}
+.dots button.lit:after,.dots button:hover:after{transform:scaleX(1)}
+.round{border:var(--hair);border-radius:50%;width:3.45em;height:3.45em;justify-content:center;transition:background .3s,color .3s}
+.round:hover{background:var(--ivory);color:var(--pine)}
+#advance{position:absolute;left:50%;transform:translateX(-50%)}
+#advance svg{width:52%;height:52%;stroke-width:1.15;transition:transform .5s}
+#advance:hover svg{transform:translateY(3px)}
+#advance.end svg{transform:rotate(180deg)}
+.modes{border:var(--hair);border-radius:100px;padding:.29em;position:relative;gap:.45em;background:#101b1629}
+.modes button{width:2.62em;height:2.62em;border-radius:50%;display:grid;place-items:center;position:relative;transition:color .5s}
+.modes:before{content:"";position:absolute;left:.29em;width:2.62em;height:2.62em;background:var(--ivory);border-radius:50%;transition:transform .55s cubic-bezier(.22,.68,.26,1)}
+.modes.dark:before{transform:translateX(3.07em)}
+.modes button[aria-pressed=true]{color:var(--pine)}
+.modes button:hover svg{transform:scale(1.12)}
+.modes svg{transition:transform .25s}
+#status{position:absolute;right:var(--edge);bottom:14vh;font-size:.9em;text-shadow:0 1px 5px #000}
+dialog{color:var(--pine);background:#faf6eb;border:0;border-radius:1.4em;width:min(540px,80vw);padding:3em;box-shadow:0 18px 80px #09181138}
+dialog::backdrop{background:#07171187}
+dialog[open]{animation:appear .32s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(14px)}}
+body:has(dialog[open]){overflow:hidden}
+dialog .round{position:absolute;right:1.5em;top:1.5em;width:2.65em;height:2.65em;border:1px solid #233d3030}
+dialog .round:hover{background:var(--pine);color:var(--ivory)}
+dialog h2{font:3.5em/1 Forum,Georgia,serif;letter-spacing:-.04em;margin:.55em 0 .35em}
+dialog p{line-height:1.55;margin:.7em 0}
+dialog .place{font-size:.72em;text-shadow:none}
+.link{border-top:1px solid #19312536;margin-top:1.4em;padding-top:1.3em;justify-content:space-between;font-weight:500}
+.link:hover{text-decoration:underline}
+@media(max-width:1100px){nav{gap:1.45em}:root{--edge:3.4vw}.action{gap:.6em;padding:.78em 1.1em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div aria-hidden="true"><div class="stop"></div><div class="stop"></div><div class="stop"></div></div>
+<main>
+<div id="view" aria-hidden="true">
+  <div class="shot"><img src="tour-air-day.svg" fetchpriority="high" alt=""><img data-src="tour-air-night.svg" alt=""></div>
+  <div class="shot"><img data-src="tour-street-day.svg" alt=""><img data-src="tour-street-dusk.svg" alt=""><img data-src="tour-street-night.svg" alt=""></div>
+  <div class="shot"><img data-src="tour-yard-day.svg" alt=""><img data-src="tour-yard-night.svg" alt=""></div>
+</div>
+<div class="shade"></div>
+<header>
+  <a class="brand" href="#start" aria-label="ЖК Первый — в начало"><img src="assets/img/logo-h.svg" width="198" height="40" alt="ЖК Первый, г. Краснодон"></a>
+  <nav aria-label="Разделы">
+    <button data-dialog="about">О проекте</button>
+    <button data-go="1">Архитектура</button>
+    <button data-go="2">Двор</button>
+    <button data-dialog="contact">Контакты</button>
+  </nav>
+  <a class="action" href="./#kvartiry-vse">Подобрать квартиру <svg viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></svg></a>
+</header>
+<section id="copy" aria-live="polite" aria-atomic="true">
+  <div class="place">Краснодон <i></i> <span id="eyebrow">Жилой комплекс</span></div>
+  <h1>Первый</h1><p id="description"></p>
+</section>
+<p id="status" role="status"></p>
+<footer>
+  <div class="track">
+    <span id="number">01</span>
+    <div class="dots" role="group" aria-label="Маршрут">
+      <button class="lit" data-go="0" aria-label="С высоты"></button>
+      <button data-go="1" aria-label="На улице"></button>
+      <button data-go="2" aria-label="Во дворе"></button>
+    </div>
+    <span>03</span>
+  </div>
+  <button class="round" id="advance" title="Спуститься к домам" aria-label="Спуститься к домам">
+    <svg viewBox="0 0 24 24"><path d="M12 2v19M4 13l8 8 8-8"/></svg>
+  </button>
+  <div class="modes" role="group" aria-label="Время суток">
+    <button aria-label="День" title="День" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+    <button aria-label="Ночь" title="Ночь" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21.2 14A9.4 9.4 0 0 1 10 2.8 9.4 9.4 0 1 0 21.2 14Z"/></svg></button>
+  </div>
+</footer>
+</main>
+<dialog id="about" aria-labelledby="aboutTitle">
+  <form method="dialog"><button class="round" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></form>
+  <div class="place">ГК Альта</div><h2 id="aboutTitle">ЖК «Первый»</h2>
+  <p>Краснодон, улица Красных Шахтёров</p>
+  <p>Четыре группы домов образуют квартал с зелёными дворами. На первых этажах запланированы магазины, кафе и сервисы. Жилые этажи начинаются со второго.</p>
+  <p>Прогуляйтесь по кварталу с помощью колеса мыши или стрелок на клавиатуре. Значок луны включает вечернее освещение.</p>
+  <a class="link" href="./#dokumenty">Документы проекта <span>↗</span></a>
+</dialog>
+<dialog id="contact" aria-labelledby="contactTitle">
+  <form method="dialog"><button class="round" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></svg></button></form>
+  <div class="place">ЖК Первый</div><h2 id="contactTitle">Отдел продаж</h2>
+  <p>Уточните наличие квартир, стоимость и условия покупки у специалиста ГК «Альта».</p>
+  <a class="link" href="tel:+79591111120">+7 959 111-11-20 <span>↗</span></a>
+  <a class="link" href="mailto:zhkpervy1@mail.ru">zhkpervy1@mail.ru <span>↗</span></a>
+</dialog>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const shots = all('.shot');
+const stops = all('.stop');
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const modes = all('.modes button');
+const advance = $('#advance');
+const copy = $('#copy');
+const statusLine = $('#status');
+const captions = [
+  ['Жилой комплекс','Первый','','Спуститься к домам'],
+  ['Архитектура','На уровне улицы','На первых этажах предусмотрены помещения для магазинов, кафе и повседневных услуг.','Войти во двор'],
+  ['Благоустройство','Внутри двора','Между домами запланированы зелёные зоны, площадки и места для отдыха.','Вернуться к панораме']
+];
+const clamp = n => Math.max(0,Math.min(n,1));
+const ease = t => (t=clamp(t),t*t*(3-2*t));
+const smooth = (a,b,t) => ease((t-a)/(b-a));
+const loaded = new WeakMap();
+
+
+// Keep the previous decoded plate on screen while an incoming view loads.
+async function fetchPlate(img) {
+  if(loaded.has(img)) return loaded.get(img);
+  const wait = (async()=>{
+    if(!img.getAttribute('src')) img.src=img.dataset.src;
+    try {
+      await img.decode();
+      return true;
+    } catch {
+      loaded.delete(img);
+      return false;
+    }
+  })();
+  loaded.set(img,wait);
+  return wait;
+}
+function prepare(i,dark) {
+  const s=shots[i];
+  const list=dark ? [...s.children] : [s.firstElementChild];
+  return Promise.all(list.map(fetchPlate)).then(flags=>flags.every(Boolean));
+}
+function warm(i){
+  if(navigator.connection?.saveData) return;
+  const next=i===2 ? 1 : i+1;
+  prepare(next,desiredLight);
+  const job=()=>{ if(current===i) prepare(i,1) };
+  if('requestIdleCallback' in window) requestIdleCallback(job,{timeout:1500});
+  else setTimeout(job,600);
+}
+let current=-1, position=0, target=0, desiredLight=0, light=0, pending=0;
+let flight=null, lighting=null, frame=0, started=false;
+function describe(i){
+  if(current===i) return;
+  current=i;
+  const [label,title,description,next]=captions[i];
+  $('#eyebrow').textContent=label;
+  $('h1').textContent=title;
+  $('#description').textContent=description;
+  copy.classList.toggle('detail',i!==0);
+  $('#number').textContent='0'+(i+1);
+  advance.setAttribute('aria-label',next);
+  advance.title=next;
+  advance.classList.toggle('end',i===2);
+  for(const b of all('[data-go]')){
+    b.setAttribute('aria-current',String(+b.dataset.go===i));
+    b.classList.toggle('lit',+b.dataset.go<=i);
+  }
+}
+function paint(){
+  // Aerial zoom aims at the commercial building. Enter street from above,
+  // then move towards the entrance, shifting the viewpoint into the yard.
+  const a=clamp(position), b=clamp(position-1);
+  const first=smooth(.33,.66,a), second=smooth(.33,.66,b);
+  const active=position<.5?0:position<1.5?1:2;
+  describe(active);
+  const distance=Math.abs(active-position);
+  const fade=motion.matches?1:1-smooth(.06,.37,distance);
+  copy.style.opacity=fade;
+  copy.style.transform='translate3d(0,'+((active-position)*58)+'px,0)';
+  const zoom=motion.matches?[1,1,1]:[1+a*a*1.54,1+.21*(1-a)+.52*b*b,1+.22*(1-b)];
+  const opacity=[first===1?0:1,second===1?0:first,second];
+  shots.forEach((s,i)=>{
+    s.style.opacity=opacity[i];
+    if(!opacity[i])return;
+    const y=motion.matches?0:i===0?-a*a*3:i===1?(1-a)*8-b*b*6:(1-b)*4;
+    s.style.transform='translate3d(0,'+y+'%,0) scale('+zoom[i]+')';
+    if(s.children.length===3){
+      s.children[1].style.opacity=smooth(0,.52,light);
+      s.lastElementChild.style.opacity=smooth(.44,1,light);
+    }else {
+      s.lastElementChild.style.opacity=smooth(.08,1,light);
+    }
+  });
+}
+function tick(now){
+  frame=0;
+  if(flight){
+    const t=clamp((now-flight.start)/flight.ms);
+    position=flight.from+(flight.to-flight.from)*ease(t);
+    if(t===1){position=flight.to;flight=null;warm(Math.round(position))}
+  }
+  if(lighting){
+    const t=clamp((now-lighting.start)/lighting.ms);
+    light=lighting.from+(lighting.to-lighting.from)*t;
+    if(t===1){light=lighting.to;lighting=null}
+  }
+  paint();
+  if(flight||lighting)schedule();
+}
+function schedule(){if(!frame)frame=requestAnimationFrame(tick)}
+function indicate(){
+  $('.modes').classList.toggle('dark',!!desiredLight);
+  modes.forEach((el,i)=>el.setAttribute('aria-pressed',String(desiredLight===i)));
+}
+async function sync(){
+  const ticket=++pending;
+  const start=Math.floor(Math.min(position,target));
+  const end=Math.ceil(Math.max(position,target));
+  const indices=Array.from({length:end-start+1},(_,k)=>k+start);
+  const hint=setTimeout(()=>{if(ticket===pending)statusLine.textContent='Загружаем ракурс…'},450);
+  const ok=await Promise.all(indices.map(i=>prepare(i,light>0||desiredLight)));
+  clearTimeout(hint);
+  if(ticket!==pending)return;
+  if(ok.includes(false)){
+    desiredLight=Math.round(light);indicate();
+    statusLine.textContent='Не удалось загрузить кадр. Повторите переход.';
+    target=Math.max(0,current);
+    window.scrollTo(0,stops[target].offsetTop);
+    return;
+  }
+  statusLine.textContent='';
+  const now=performance.now();
+  if(target===position) flight=null;
+  if(target!==position && flight?.to!==target){
+    const ms=motion.matches?1:Math.max(560,1350*Math.abs(position-target));
+    flight={from:position,to:target,start:now,ms};
+  }
+  if(light===desiredLight) lighting=null;
+  if(light!==desiredLight && lighting?.to!==desiredLight){
+    const ms=motion.matches?1:Math.max(350,2650*Math.abs(light-desiredLight));
+    lighting={from:light,to:desiredLight,start:now,ms};
+  }
+  if(!started){started=true;warm(target)}
+  schedule();
+}
+function go(i){
+  i=Math.max(0,Math.min(2,i));
+  window.scrollTo({top:stops[i].offsetTop,behavior:'instant'});
+  if(i!==target||statusLine.textContent){target=i;sync()}
+}
+// Keep one physical wheel gesture to one stop, including touchpad inertia.
+let wheelTime=-Infinity, wheelDir=0, wheelSum=0, wheelAt=-Infinity;
+window.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.metaKey||$('dialog[open]')||Math.abs(e.deltaX)>Math.abs(e.deltaY)||!e.deltaY)return;
+  e.preventDefault();
+  const now=performance.now(), dir=Math.sign(e.deltaY);
+  const fresh=dir!==wheelDir||now-wheelTime>160;
+  wheelTime=now;
+  if(fresh)wheelSum=0;
+  if(dir===wheelDir&&(now-wheelAt<900||(!fresh&&wheelSum===Infinity)))return;
+  wheelDir=dir;
+  wheelSum+=Math.abs(e.deltaY)*(e.deltaMode?40:1);
+  if(wheelSum<24)return;
+  wheelSum=Infinity; wheelAt=now;
+  go(target+dir);
+},{passive:false});
+window.addEventListener('scroll',()=>{
+  const next=Math.round(clamp(scrollY/(stops[2].offsetTop||1))*2);
+  if(next!==target){target=next;sync()}
+},{passive:true});
+window.addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||$('dialog[open]'))return;
+  const commands={ArrowDown:target+1,ArrowRight:target+1,PageDown:target+1,
+    ArrowUp:target-1,ArrowLeft:target-1,PageUp:target-1,Home:0,End:2};
+  if(Object.hasOwn(commands,e.key)){e.preventDefault();go(commands[e.key])}
+});
+$('.brand').onclick=e=>{e.preventDefault();go(0)};
+all('[data-go]').forEach(el=>el.onclick=()=>go(+el.dataset.go));
+advance.onclick=()=>go((target+1)%3);
+modes.forEach((button,i)=>button.onclick=()=>{
+  if(i===desiredLight)return;
+  desiredLight=i;
+  indicate();
+  sync();
+});
+for(const button of all('[data-dialog]')){
+  const dialog=document.getElementById(button.dataset.dialog);
+  button.onclick=()=>dialog.showModal();
+  dialog.onclick=e=>{
+    if(e.target!==dialog)return;
+    const rect=dialog.getBoundingClientRect();
+    if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
+  };
+}
+describe(0);
+sync();
+</script>
+</body>
+</html>
