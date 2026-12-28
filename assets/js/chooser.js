@@ -117,8 +117,10 @@
     root.classList.toggle('has-pick', !!a);
     if (!a) { pickEl.innerHTML = '<p class="ch-pick-hint">Нажмите на квартиру на плане</p>'; return; }
     var t = TYPES[a.type];
+    var key = S.b.id + '-' + S.floor + '-' + a.n;
+    var ask = 'mailto:' + window.ALTA.contacts.email + '?subject=' + encodeURIComponent('ЖК Первый — наличие и цена квартиры') + '&body=' + encodeURIComponent('Здравствуйте! Подскажите, пожалуйста, наличие и цену квартиры. Секция ' + S.b.id + ', этаж ' + S.floor + ', ' + t.name + ', ' + fmt(a.total, 2) + ' м².\n' + location.origin + location.pathname + '#kv-' + key);
     pickEl.innerHTML = '<div class="ch-pick-i"><p><i style="background:' + t.color + '"></i>' + t.name + '</p><b>' + fmt(a.total, 2) + ' м²</b><span>Секция ' + S.b.id + ', этаж ' + S.floor + '</span></div>' +
-      '<div class="ch-pick-a"><button type="button" class="btn ch-3d" data-ch="walk" aria-label="Прогулка по квартире в 3D">Прогулка</button><button type="button" class="btn ch-open" data-ch="open">Подробнее</button></div>';
+      '<div class="ch-pick-a"><button type="button" class="btn ch-3d" data-ch="walk" aria-label="Прогулка по квартире в 3D">Прогулка</button><button type="button" class="btn ch-open" data-ch="open">Подробнее</button><a class="btn ch-open ch-ask" href="' + ask + '">Узнать наличие и цену</a></div>';
   }
 
   secsEl.addEventListener('click', function (e) { var b = e.target.closest('[data-sec]'); if (b) setSection(+b.dataset.sec, true); });
