@@ -28,51 +28,6 @@
   // облегчённые кадры и ролики для телефонов
   var LITE = M;
   function lite(u) { return LITE ? u.replace(/assets\/(img|video)\//, 'assets/$1/m/') : u; }
-  // Prime the matching frame on the other side of the turn off-screen.
-  // Native looping stays enabled as a fallback if decoding is delayed.
-  function primePanorama(plate, first) {
-    if (!first.requestVideoFrameCallback || navigator.connection?.saveData) return;
-    var spare = first.cloneNode(false);
-    spare.muted = true;
-    spare.defaultPlaybackRate = spare.playbackRate = first.defaultPlaybackRate;
-    spare.style.transition = 'none';
-    spare.classList.remove('is-playing');
-    plate.appendChild(spare);
-    var turn = 3 / 24;
-    function cue(v) {
-      v.pause();
-      if (v.readyState >= 1) v.currentTime = turn;
-      else v.addEventListener('loadedmetadata', function () { v.currentTime = turn; }, {once:true});
-    }
-    cue(spare);
-    function watch(v) {
-      v.requestVideoFrameCallback(function tick(now, frame) {
-        if (v !== plate._loop) return;
-        if (frame.mediaTime < v.duration - turn - 0.005 || spare.seeking || spare.readyState < 3 || v.paused || shown !== 'top') {
-          v.requestVideoFrameCallback(tick);
-          return;
-        }
-        var next = spare;
-        next.playbackRate = v.playbackRate;
-        next.play().then(function () {
-          if (shown !== 'top' || v.paused) {
-            cue(next);
-            watch(v);
-            return;
-          }
-          next.style.transition = v.style.transition = 'none';
-          next.classList.add('is-playing');
-          v.classList.remove('is-playing');
-          plate._loop = next;
-          spare = v;
-          cue(v);
-          watch(next);
-        }, function () { watch(v); });
-      });
-    }
-    watch(first);
-  }
-
   var plates = {};
   SC.forEach(function (s) {
     var p = document.createElement('div');
@@ -81,19 +36,6 @@
     img.alt = ''; img.decoding = 'async';
     p.appendChild(img);
     p._img = img; p._src = lite(s.img);
-    if (s.loop && !reduce && !M) {
-      var v = document.createElement('video');
-      v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-      v.defaultPlaybackRate = 0.65;
-      v.src = lite(s.loop);
-      v.playbackRate = v.defaultPlaybackRate;
-      v.addEventListener('playing', function () { v.classList.add('is-playing'); });
-      v.addEventListener('error', function () { v.remove(); p._loop = null; });
-      p.appendChild(v);
-      p._loop = v;
-      v.addEventListener('playing', function () { primePanorama(p, v); }, {once:true});
-    }
     platesEl.appendChild(p);
     plates[s.id] = p;
   });
@@ -117,30 +59,26 @@
   // so that preparing a still cannot move the active transition camera.
   async function loadStill(id) {
     var plate = plates[id], scene = SC[idx(id)];
-    var hero = id === 'top';
-    var stills = {vid:'shot-3400.jpg', kommerciya:'shot-3460.jpg', company:'shot-3556.jpg', contacts:'shot-7400.jpg'};
+    var stills = {top:'shot-3400.jpg', vid:'shot-3400.jpg', kommerciya:'shot-3460.jpg', company:'shot-3556.jpg', contacts:'shot-7400.jpg'};
     if (stills[id]) return loadImage(plate, stills[id]);
-    var name = hero ? 'hero-loop' : id === 'plus' ? 'aerial-to-street' : scene.via;
+    var name = id === 'plus' ? 'aerial-to-street' : scene.via;
     if (!name) return;
-    var video = hero && plate._loop || document.createElement('video');
-    var own = video !== plate._loop;
+    var video = document.createElement('video');
     try {
-      if (own) {
-        video.muted = true;
-        video.playsInline = true;
-        video.src = 'assets/video/' + name + '.mp4';
-      }
+      video.muted = true;
+      video.playsInline = true;
+      video.src = 'assets/video/' + name + '.mp4';
       if (!await ready(video, 3500)) return;
-      if (!hero && id !== 'plus') {
+      if (id !== 'plus') {
         var sought = once(video, 'seeked');
         video.currentTime = Math.max(0, video.duration - 0.001);
         await within(sought, 2500);
       }
       if (!plate._frame && !video.seeking) freezeFrame(id, video);
     } finally {
-      if (own) { video.removeAttribute('src'); video.load(); }
+      video.removeAttribute('src'); video.load();
       if (!plate._frame) {
-        await loadImage(plate, hero || id === 'plus' ? 'shot-3400.jpg' : 'shot-3460.jpg');
+        await loadImage(plate, id === 'plus' ? 'shot-3400.jpg' : 'shot-3460.jpg');
       }
     }
   }
@@ -166,11 +104,7 @@
       p.style.zIndex = '';
     });
     shown = id;
-    var loop = plates.top._loop;
-    if (loop) {
-      if (id === 'top') { var pr = loop.play(); if (pr && pr.catch) pr.catch(function () {}); }
-      else loop.pause();
-    }
+    if (id === 'top') stageInner.style.transform = 'none';
   }
 
   /* ───────── Видео-пролёты ───────── */
@@ -466,8 +400,8 @@
     }, { passive: true });
     (function loop() {
       var c = document.body.classList;
-      if (!c.contains('picker-open') && !c.contains('walk-open') && (Math.abs(tx - mx) > 1e-4 || Math.abs(ty - my) > 1e-4)) {
-        var ease = current === 'top' ? 0.022 : 0.05;
+      if (shown !== 'top' && !c.contains('picker-open') && !c.contains('walk-open') && (Math.abs(tx - mx) > 1e-4 || Math.abs(ty - my) > 1e-4)) {
+        var ease = 0.05;
         mx += (tx - mx) * ease; my += (ty - my) * ease;
         stageInner.style.transform = 'translate3d(' + (-mx * 14).toFixed(2) + 'px,' + (-my * 9).toFixed(2) + 'px,0)';
       }
@@ -663,9 +597,7 @@
   if (M) { mobileStart(startId); return; }
   setActive(startId);
   var first = loadPlate(startId).then(function () { bar.style.width = '60%'; });
-  var loop = plates.top._loop;
-  var heroReady = startId === 'top' && loop ? within(ready(loop, 2500), 2600) : Promise.resolve();
-  Promise.all([within(first, 4000), heroReady]).then(function () {
+  within(first, 4000).then(function () {
     bar.style.width = '100%';
     return wait(350);
   }).then(function () {
