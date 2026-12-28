@@ -26,7 +26,7 @@
 
   /* ───────── Кадры сцен ───────── */
   // облегчённые кадры и ролики для телефонов
-  var LITE = M || Math.min(screen.width, screen.height) <= 820 || (navigator.connection && navigator.connection.saveData);
+  var LITE = M;
   function lite(u) { return LITE ? u.replace(/assets\/(img|video)\//, 'assets/$1/m/') : u; }
   var plates = {};
   SC.forEach(function (s) {
@@ -40,7 +40,9 @@
       var v = document.createElement('video');
       v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.defaultPlaybackRate = 0.65;
       v.src = lite(s.loop);
+      v.playbackRate = v.defaultPlaybackRate;
       v.addEventListener('playing', function () { v.classList.add('is-playing'); });
       v.addEventListener('error', function () { v.remove(); p._loop = null; });
       p.appendChild(v);
@@ -50,13 +52,64 @@
     plates[s.id] = p;
   });
 
+  // Keep the decoded end frame, including when travelling backwards.
+  function freezeFrame(id, video) {
+    if (!video.videoWidth || video.readyState < 2) return false;
+    var plate = plates[id];
+    var frame = plate._frame || document.createElement('canvas');
+    frame.width = video.videoWidth;
+    frame.height = video.videoHeight;
+    frame.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+    frame.setAttribute('aria-hidden', 'true');
+    frame.getContext('2d').drawImage(video, 0, 0);
+    if (!plate._frame) plate._img.replaceWith(frame);
+    plate._frame = frame;
+    return true;
+  }
+
+  // Direct navigation has no playing transition. Seek a separate decoder
+  // so that preparing a still cannot move the active transition camera.
+  async function loadStill(id) {
+    var plate = plates[id], scene = SC[idx(id)];
+    var hero = id === 'top';
+    var stills = {vid:'shot-3400.jpg', kommerciya:'shot-3460.jpg', company:'shot-3556.jpg', contacts:'shot-7400.jpg'};
+    if (stills[id]) return loadImage(plate, stills[id]);
+    var name = hero ? 'hero-loop' : id === 'plus' ? 'aerial-to-street' : scene.via;
+    if (!name) return;
+    var video = hero && plate._loop || document.createElement('video');
+    var own = video !== plate._loop;
+    try {
+      if (own) {
+        video.muted = true;
+        video.playsInline = true;
+        video.src = 'assets/video/' + name + '.mp4';
+      }
+      if (!await ready(video, 3500)) return;
+      if (!hero && id !== 'plus') {
+        var sought = once(video, 'seeked');
+        video.currentTime = Math.max(0, video.duration - 0.001);
+        await within(sought, 2500);
+      }
+      if (!plate._frame && !video.seeking) freezeFrame(id, video);
+    } finally {
+      if (own) { video.removeAttribute('src'); video.load(); }
+      if (!plate._frame) {
+        await loadImage(plate, hero || id === 'plus' ? 'shot-3400.jpg' : 'shot-3460.jpg');
+      }
+    }
+  }
+
+  function loadImage(plate, src) {
+    return new Promise(function (resolve) {
+      plate._img.onload = plate._img.onerror = resolve;
+      plate._img.src = src;
+    });
+  }
+
   function loadPlate(id) {
     var p = plates[id];
-    if (!p) return Promise.resolve();
-    if (!p._ready) {
-      p._ready = new Promise(function (r) { p._img.onload = p._img.onerror = r; p._img.src = p._src; })
-        .then(function () { return p._img.decode ? p._img.decode().catch(function () {}) : null; });
-    }
+    if (!p || p._frame) return Promise.resolve();
+    if (!p._ready) p._ready = M ? loadImage(p, p._src) : loadStill(id);
     return p._ready;
   }
 
@@ -80,6 +133,7 @@
   // ролик для перехода между соседними сценами
   function legOf(from, to) {
     var a = idx(from), b = idx(to), s;
+    if (!M && Math.max(a, b) > idx('holl')) return null;
     if (b === a + 1) { s = SC[b]; return s.via ? { name: s.via, rate: s.rate || 1 } : null; }
     if (b === a - 1) { s = SC[a]; return s.via && s.back ? { name: s.via + '-back', rate: s.rate || 1 } : null; }
     return null;
@@ -104,7 +158,7 @@
   }
   function warmAround(id) {
     var i = idx(id);
-    [IDS[i + 1], IDS[i - 1]].forEach(function (n) { if (n) { warm(id, n); loadPlate(n); } });
+    [IDS[i + 1], IDS[i - 1]].forEach(function (n) { if (n) { warm(id, n); if (!legOf(id, n)) loadPlate(n); } });
   }
   function ready(v, ms) {
     if (!v) return Promise.resolve(false);
@@ -144,6 +198,7 @@
     await within(once(v, 'ended'), dur + 900);
     clearTimeout(t);
     if (current !== to) arrive(to);
+    if (!freezeFrame(to, v)) await loadPlate(to);
     v.classList.add('is-out');
     v.classList.remove('is-on');
     setTimeout(function () { v.pause(); }, 420);
@@ -255,8 +310,7 @@
       var leg = legOf(legFrom, target);
       var v = leg && !reduce && Math.abs(b - a) === 1 ? getVid(leg.name) : null;
       var ok = !!v && await ready(v, 1600);
-      await within(loadPlate(target), 2500);
-      if (ok) { await wait(90); ok = await playLeg(v, leg.rate, target); }
+        if (ok) { await wait(90); ok = await playLeg(v, leg.rate, target); }
       if (!ok) await fly(shown, target, false);
       if (current !== target) arrive(target);
     } finally {
@@ -367,7 +421,8 @@
     (function loop() {
       var c = document.body.classList;
       if (!c.contains('picker-open') && !c.contains('walk-open') && (Math.abs(tx - mx) > 1e-4 || Math.abs(ty - my) > 1e-4)) {
-        mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
+        var ease = current === 'top' ? 0.022 : 0.05;
+        mx += (tx - mx) * ease; my += (ty - my) * ease;
         stageInner.style.transform = 'translate3d(' + (-mx * 14).toFixed(2) + 'px,' + (-my * 9).toFixed(2) + 'px,0)';
       }
       requestAnimationFrame(loop);
