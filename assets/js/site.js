@@ -513,17 +513,27 @@
   var NOPIC = { top: 1, plus: 1, genplan: 1, kvartiry: 1 };
   function mobileStart(startId) {
     body.classList.add('is-m');
+    var pictures = {kvartal:3460, dvor:3556, holl:7460, vid:3400, kommerciya:3460, company:7556, contacts:7400};
+    $('#t-genplan .line span').textContent = 'Генплан';
+    var gpLink = $('a.btn[href="#genplan"]');
+    if (gpLink) gpLink.textContent = 'Открыть генплан';
+    var pick = $('[data-picker]');
+    if (pick) {
+      pick.removeAttribute('data-picker');
+      pick.setAttribute('data-floors', '');
+      pick.innerHTML = '<span><b>Выбрать на плане этажа</b>Секция, этаж и планировка квартиры</span><i></i>';
+    }
     SC.forEach(function (s) {
       var v = views[s.id]; if (!v) return;
       v.classList.add('is-active', 'is-in'); v.inert = false; v.removeAttribute('aria-hidden');
       if (s.id === 'top') {
         var hi = new Image(); hi.className = 'm-hero-img'; hi.alt = ''; hi.decoding = 'async';
         try { hi.fetchPriority = 'high'; } catch (e) {}
-        hi.src = 'assets/img/m/aerial.webp'; v.insertBefore(hi, v.firstChild); return;
+        hi.src = 'shot-3400.jpg'; v.insertBefore(hi, v.firstChild); return;
       }
       if (NOPIC[s.id]) return;
       var fig = document.createElement('figure'); fig.className = 'm-pic';
-      fig.innerHTML = '<img src="' + lite(s.img) + '" alt="" loading="lazy" decoding="async">';
+      fig.innerHTML = '<img src="shot-' + (pictures[s.id] || 3400) + '.jpg" alt="" loading="lazy" decoding="async">';
       var sc = $('.view-scroll', v); sc.insertBefore(fig, sc.firstChild);
     });
     // загрузка: ждём только картинку первого экрана
@@ -549,18 +559,13 @@
     if (startId !== 'top') setTimeout(function () { scrollToView(startId); }, 400);
   }
 
-  // генплан на телефоне: кадр + список секций; 3D запускается только по кнопке
+  // Статичный генплан и список секций на телефоне
   var HOMES = D.buildings.filter(function (b) { return b.kind === 'home'; });
   var ROMAN = ['', 'I', 'II', 'III', 'IV'];
   $('#gpList').innerHTML = '<p class="gp-list-l">Секции</p><div class="gp-list-g">' + HOMES.map(function (b) {
     return '<button type="button" class="gp-li" data-floors="' + b.id + '"><b>' + b.id + '</b><span>' + ROMAN[b.phase] + ' очередь<br>' + fmt(b.flats) + ' квартир</span></button>';
   }).join('') + '</div>';
-  $('#gpPoster').addEventListener('click', function () {
-    body.classList.add('gp-3d');
-    if (window.ALTA_gpStart) window.ALTA_gpStart();
-    current = null; setActive('genplan');
-    requestAnimationFrame(function () { $('#gpView').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); });
-  });
+  $('#gpPoster').setAttribute('data-floors', '');
 
   // нижняя панель: телефон и мессенджеры из data.js
   var C = D.contacts || {}, ws = $('#writeSheet');
