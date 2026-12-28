@@ -76,14 +76,6 @@
     if (S.only && S.only.kind === 'fav') { S.only.ids = FAV.slice(); apply(true); }
   }
 
-  // цена: появится, когда в data.js будет заполнен блок prices (цена за м² по секциям или по типам)
-  function priceOf(f) {
-    var P = D.prices; if (!P) return null;
-    var m2 = (P.bySection && P.bySection[f.sec]) || (P.byType && P.byType[f.type]) || P.perM2;
-    if (!m2) return null;
-    if (P.floorStep) m2 += (f.floor - FLOOR_MIN) * P.floorStep;
-    return { m2: m2, sum: Math.round(m2 * f.total / 1000) * 1000 };
-  }
   function handover(f) { return D.handover && D.handover[f.phase] || null; }
 
   /* ───────── планировка квартиры: SVG по чертежу ───────── */
@@ -237,7 +229,7 @@
   }
 
   function card(f) {
-    var t = TYPES[f.type], p = priceOf(f);
+    var t = TYPES[f.type];
     return '<article class="cat-card" data-flat="' + f.id + '">' +
       '<button type="button" class="cat-card-hit" data-open="' + f.id + '" aria-label="' + t.name + ', ' + fmt(f.total, 2) + ' м², секция ' + f.sec + ', этаж ' + f.floor + '"></button>' +
       '<div class="cat-plan">' + planSVG(f.st, f.n, f.mir) + '</div>' +
@@ -245,7 +237,7 @@
         '<p class="cat-type">' + t.name + '</p>' +
         '<p class="cat-area">' + fmt(f.total, 2) + '<span> м²</span></p>' +
         '<dl class="cat-meta"><div><dt>Этаж</dt><dd>' + f.floor + '<small> из 16</small></dd></div><div><dt>Секция</dt><dd>' + f.sec + '</dd></div><div><dt>Очередь</dt><dd>' + ROMAN[f.phase] + '</dd></div></dl>' +
-        (p ? '<p class="cat-price">' + fmt(p.sum) + ' ₽</p>' : '<p class="cat-price is-ask">Цена по запросу</p>') +
+        '<p class="cat-price is-ask">Наличие и цена по запросу</p>' +
       '</div>' +
       favBtn(f.id, 'cat-heart') +
       '<button type="button" class="cat-3d" data-walk="' + f.id + '" aria-label="3D-прогулка">3D</button>' +
@@ -423,10 +415,10 @@
   function openFlat(id) {
     var f = BY_ID[id]; if (!f) return;
     fl = f; modal.dataset.id = f.id;      // по нему nav.js пишет адрес #kv-…
-    var t = TYPES[f.type], p = priceOf(f), ho = handover(f), wa = W[f.st] && W[f.st].apts[f.n];
+    var t = TYPES[f.type], ho = handover(f), wa = W[f.st] && W[f.st].apts[f.n];
     var rooms = wa ? wa.rooms.slice().sort(function (a, b) { return b.a - a.a; }) : [];
-    var subj = encodeURIComponent('Квартира: ' + t.name + ', ' + fmt(f.total, 2) + ' м², секция ' + f.sec + ', этаж ' + f.floor);
-    var body = encodeURIComponent('Здравствуйте! Интересует квартира: ' + t.name + ', ' + fmt(f.total, 2) + ' м², секция ' + f.sec + ', этаж ' + f.floor + '.\n' + location.origin + location.pathname + '#kv-' + f.id + '\n\nМой телефон: ');
+    var subj = encodeURIComponent('Наличие и цена квартиры: ' + t.name + ', ' + fmt(f.total, 2) + ' м², секция ' + f.sec + ', этаж ' + f.floor);
+    var body = encodeURIComponent('Здравствуйте! Подскажите, пожалуйста, есть ли в продаже эта квартира и сколько она стоит?\n ' + t.name + ', ' + fmt(f.total, 2) + ' м², секция ' + f.sec + ', этаж ' + f.floor + '.\n' + location.origin + location.pathname + '#kv-' + f.id + '\n\nМой телефон: ');
     var floors = '';
     for (var k = FLOOR_MIN; k <= FLOOR_MAX; k++) floors += '<button type="button" class="fl-floor' + (k === f.floor ? ' is-on' : '') + '" data-floor="' + k + '" aria-pressed="' + (k === f.floor) + '">' + k + '</button>';
     $('#flatBody').innerHTML =
@@ -434,7 +426,6 @@
       '<div class="fl-side">' +
         '<p class="fl-type">' + t.name + '</p>' +
         '<h2 class="fl-area" id="flatTitle">' + fmt(f.total, 2) + ' <span>м²</span></h2>' +
-        (p ? '<p class="fl-price">' + fmt(p.sum) + ' ₽<span>' + fmt(p.m2) + ' ₽ за м²</span></p>' : '') +
         '<p class="fl-mort"><b>2%</b><span>Ипотека для всех. Условия и расчёт платежа — в отделе продаж</span></p>' +
         (TEL ? '<a class="fl-tel" href="' + TELHREF + '">Отдел продаж: ' + TEL + '</a>' : '') +
         rowsHTML([['Этаж', f.floor + ' из 16'], ['Секция', String(f.sec)], ['Очередь', ROMAN[f.phase]], ho ? ['Срок сдачи', ho] : null,
@@ -446,7 +437,7 @@
       '</div>';
     $('#flatActs').innerHTML =
       (M && TEL ? '<a class="btn btn-solid" href="' + TELHREF + '">Позвонить</a>' : '<button type="button" class="btn btn-solid" data-act="walk">Прогуляться в 3D</button>') +
-      '<a class="btn btn-line" data-act="price" href="mailto:' + MAIL + '?subject=' + subj + '&body=' + body + '">' + (p ? 'Забронировать' : 'Узнать цену') + '</a>' +
+      '<a class="btn btn-line" data-act="price" href="mailto:' + MAIL + '?subject=' + subj + '&body=' + body + '">' + 'Узнать наличие и цену' + '</a>' +
       (M && TEL ? '<button type="button" class="fl-link" data-act="walk">Прогулка в 3D</button>' : '') +
       '<button type="button" class="fl-link" data-act="floor">Показать на этаже</button>';
     $('#flatTools').innerHTML = favBtn(f.id, 'fl-tool') +
