@@ -30,8 +30,19 @@
 /* m — мобильная версия: узкий экран или телефон, повёрнутый набок. Этот признак один и для стилей, и для скриптов */
 (function(d){d.className='js';window.ALTA_MQ='(max-width:860px),(max-width:1000px) and (max-height:500px) and (pointer:coarse)';
 try{if(matchMedia(ALTA_MQ).matches){d.className+=' m';
-var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets/img/m/aerial.webp';l.setAttribute('fetchpriority','high');document.head.appendChild(l)}else{var photo=document.createElement('link');photo.rel='preload';photo.as='image';photo.href='shot-3400.jpg';photo.fetchPriority='high';document.head.appendChild(photo)}}catch(e){}})(document.documentElement)
+var l=document.createElement('link');l.rel='preload';l.as='image';l.href='shot-3400.jpg';l.setAttribute('fetchpriority','high');document.head.appendChild(l)}else{var photo=document.createElement('link');photo.rel='preload';photo.as='image';photo.href='shot-3400.jpg';photo.fetchPriority='high';document.head.appendChild(photo)}}catch(e){}})(document.documentElement)
 </script>
+<style>
+.ch-pick-a .ch-ask{white-space:normal;text-align:center;line-height:1.2;text-decoration:none}
+.ch-pick-a [data-ch="open"]{color:var(--ivory);background:none;border:1px solid #ffffff60}
+html.m :is(.cat-3d,[data-ch="walk"],[data-ch="3d"],[data-act="walk"]){display:none!important}
+html.m .flat-acts [data-act="price"]{grid-column:1/-1;grid-row:1;white-space:normal;text-align:center;background:var(--pine);color:var(--ivory)}
+html.m .flat-acts .btn-solid{background:none;color:var(--ink);border:1px solid #0d2a1938}
+html.m .ch-pick-a{flex-direction:column-reverse;width:min(53vw,220px);gap:5px}
+html.m .ch-pick-a .btn{min-height:44px;padding:4px 8px;font-size:14px}
+html.m .m-pic img{object-position:center}
+html.m .gp-poster-b::before{display:none}
+</style>
 </head>
 <body data-view="top">
 
@@ -182,9 +193,9 @@ var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets
           </div>
         </div>
         <div class="gp" data-in>
-          <button type="button" class="gp-poster" id="gpPoster" aria-label="Открыть трёхмерный генплан">
-            <img src="assets/img/m/genplan.jpg" alt="" loading="lazy" decoding="async" width="900" height="525">
-            <span class="gp-poster-b">Смотреть в 3D</span>
+          <button type="button" class="gp-poster" id="gpPoster" aria-label="Выбрать секцию и этаж">
+            <img src="shot-3400.jpg" alt="" loading="lazy" decoding="async" width="900" height="525">
+            <span class="gp-poster-b">Выбрать этаж</span>
           </button>
           <div class="gp-view" id="gpView">
             <canvas id="gpCanvas" aria-label="Трёхмерная модель квартала"></canvas>
@@ -513,12 +524,12 @@ var l=document.createElement('link');l.rel='preload';l.as='image';l.href='assets
 
 <script src="assets/js/data.js?v=20261224a"></script>
 <script src="assets/js/nav.js?v=20261224a"></script>
-<script src="assets/js/site.js?v=20261228-still"></script>
+<script src="assets/js/site.js?v=20261228-ask"></script>
 <script src="assets/js/floors.js?v=20261224a" defer></script>
 <script src="assets/js/walk-data.js?v=20261224a" defer></script>
 <script src="assets/js/lazy3d.js?v=20261224a" defer></script>
-<script src="assets/js/catalog.js?v=20261224a" defer></script>
-<script src="assets/js/chooser.js?v=20261224a" defer></script>
+<script src="assets/js/catalog.js?v=20261228-ask" defer></script>
+<script src="assets/js/chooser.js?v=20261228-ask" defer></script>
 <script src="assets/js/docs.js?v=20261224a" defer></script>
 </body>
 </html>
