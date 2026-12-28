@@ -28,6 +28,51 @@
   // облегчённые кадры и ролики для телефонов
   var LITE = M;
   function lite(u) { return LITE ? u.replace(/assets\/(img|video)\//, 'assets/$1/m/') : u; }
+  // Prime the matching frame on the other side of the turn off-screen.
+  // Native looping stays enabled as a fallback if decoding is delayed.
+  function primePanorama(plate, first) {
+    if (!first.requestVideoFrameCallback || navigator.connection?.saveData) return;
+    var spare = first.cloneNode(false);
+    spare.muted = true;
+    spare.defaultPlaybackRate = spare.playbackRate = first.defaultPlaybackRate;
+    spare.style.transition = 'none';
+    spare.classList.remove('is-playing');
+    plate.appendChild(spare);
+    var turn = 3 / 24;
+    function cue(v) {
+      v.pause();
+      if (v.readyState >= 1) v.currentTime = turn;
+      else v.addEventListener('loadedmetadata', function () { v.currentTime = turn; }, {once:true});
+    }
+    cue(spare);
+    function watch(v) {
+      v.requestVideoFrameCallback(function tick(now, frame) {
+        if (v !== plate._loop) return;
+        if (frame.mediaTime < v.duration - turn - 0.005 || spare.seeking || spare.readyState < 3 || v.paused || shown !== 'top') {
+          v.requestVideoFrameCallback(tick);
+          return;
+        }
+        var next = spare;
+        next.playbackRate = v.playbackRate;
+        next.play().then(function () {
+          if (shown !== 'top' || v.paused) {
+            cue(next);
+            watch(v);
+            return;
+          }
+          next.style.transition = v.style.transition = 'none';
+          next.classList.add('is-playing');
+          v.classList.remove('is-playing');
+          plate._loop = next;
+          spare = v;
+          cue(v);
+          watch(next);
+        }, function () { watch(v); });
+      });
+    }
+    watch(first);
+  }
+
   var plates = {};
   SC.forEach(function (s) {
     var p = document.createElement('div');
@@ -47,6 +92,7 @@
       v.addEventListener('error', function () { v.remove(); p._loop = null; });
       p.appendChild(v);
       p._loop = v;
+      v.addEventListener('playing', function () { primePanorama(p, v); }, {once:true});
     }
     platesEl.appendChild(p);
     plates[s.id] = p;
