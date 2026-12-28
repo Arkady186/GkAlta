@@ -318,7 +318,7 @@
       hint.textContent = 'Нажмите на квартиру';
     } else {
       var a = f.apts.filter(function (x) { return x.n === st.apt; })[0], t = TYPES[a.type];
-      var subj = encodeURIComponent('Квартира ' + a.n + ', этаж ' + st.floor + ', секция ' + b.id);
+      var subj = encodeURIComponent('Наличие и цена квартиры ' + a.n + ', этаж ' + st.floor + ', секция ' + b.id);
       html = '<p class="pk-kicker"><i style="background:' + t.color + '"></i>' + t.name + '</p>' +
         '<h2>Квартира ' + a.n + '</h2>' +
         '<p class="pk-area"><b>' + fmt(a.total, 2) + '</b> м²</p>' +
@@ -326,7 +326,7 @@
         '<div class="pk-actions">' +
         '<button class="btn btn-solid" data-pk="walk">Прогуляться в 3D</button>' +
         '<button class="btn btn-line" data-pk="tour">Фото-прогулка</button>' +
-        '<a class="pk-link" href="mailto:gk.alta.2026@mail.ru?subject=' + subj + '">Узнать стоимость</a>' +
+        '<a class="pk-link" href="mailto:gk.alta.2026@mail.ru?subject=' + subj + '&body=' + encodeURIComponent('Здравствуйте! Подскажите, пожалуйста, наличие и цену квартиры.\n' + location.origin + location.pathname + '#kv-' + b.id + '-' + st.floor + '-' + a.n) + '">Узнать наличие и цену</a>' +
         '<button class="pk-link" data-pk="plan">План этажа</button>' +
         (window.ALTA_openFlat ? '<button class="pk-link" data-pk="card">Карточка квартиры и ссылка</button>' : '') +
         '</div><p class="pk-note">Номер квартиры — порядковый на этаже по проекту. Общая площадь — с учётом лоджий и балконов.</p>';
