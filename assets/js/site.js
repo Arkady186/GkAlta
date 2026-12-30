@@ -55,32 +55,9 @@
     return true;
   }
 
-  // Direct navigation has no playing transition. Seek a separate decoder
-  // so that preparing a still cannot move the active transition camera.
-  async function loadStill(id) {
-    var plate = plates[id], scene = SC[idx(id)];
-    var stills = {top:'shot-3400.jpg', vid:'shot-3400.jpg', kommerciya:'shot-3460.jpg', company:'shot-3556.jpg', contacts:'shot-7400.jpg'};
-    if (stills[id]) return loadImage(plate, stills[id]);
-    var name = id === 'plus' ? 'aerial-to-street' : scene.via;
-    if (!name) return;
-    var video = document.createElement('video');
-    try {
-      video.muted = true;
-      video.playsInline = true;
-      video.src = 'assets/video/' + name + '.mp4';
-      if (!await ready(video, 3500)) return;
-      if (id !== 'plus') {
-        var sought = once(video, 'seeked');
-        video.currentTime = Math.max(0, video.duration - 0.001);
-        await within(sought, 2500);
-      }
-      if (!plate._frame && !video.seeking) freezeFrame(id, video);
-    } finally {
-      video.removeAttribute('src'); video.load();
-      if (!plate._frame) {
-        await loadImage(plate, id === 'plus' ? 'shot-3400.jpg' : 'shot-3460.jpg');
-      }
-    }
+  function loadStill(id) {
+    var stops = ["shot-3400.jpg","assets/video/day-0001.jpg","assets/video/day-0144.jpg","assets/video/day-0288.jpg","assets/video/day-0432.jpg","assets/video/day-0576.jpg","assets/video/day-0720.jpg","assets/video/day-0864.jpg","assets/video/day-1008.jpg","assets/video/day-1152.jpg","assets/video/day-1296.jpg"];
+    return loadImage(plates[id], stops[idx(id)]);
   }
 
   function loadImage(plate, src) {
@@ -112,11 +89,11 @@
 
   // ролик для перехода между соседними сценами
   function legOf(from, to) {
-    var a = idx(from), b = idx(to), s;
-    if (!M && Math.max(a, b) > idx('holl')) return null;
-    if (b === a + 1) { s = SC[b]; return s.via ? { name: s.via, rate: s.rate || 1 } : null; }
-    if (b === a - 1) { s = SC[a]; return s.via && s.back ? { name: s.via + '-back', rate: s.rate || 1 } : null; }
-    return null;
+    var a = idx(from), b = idx(to);
+    if (M || reduce || Math.abs(a - b) !== 1) return null;
+    var routes = ["aerial-to-street","street-to-facade","facade-to-dvor","dvor-to-living","living-to-lobby","lobby-to-balcony","balcony-to-pavilion","pavilion-to-stroyka","stroyka-to-panorama"];
+    var name = routes[Math.max(a, b) - 2];
+    return name ? { name: name + (a > b ? '-back' : ''), rate: 1 } : null;
   }
   function getVid(name) {
     if (bad[name]) return null;
@@ -126,7 +103,7 @@
       v.muted = true; v.playsInline = true; v.preload = 'none';
       v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
       v.addEventListener('error', function () { bad[name] = true; });
-      v.src = lite('assets/video/' + name + '.mp4');
+      v.src = lite('assets/video/' + name + '.mp4?v=day144');
       transit.appendChild(v);
       vids[name] = v;
     }
